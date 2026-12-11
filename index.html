@@ -114,9 +114,11 @@ button{font:inherit}
 .rv.on{opacity:1;transform:none}
 .intro.opening .stage{opacity:0;transform:scale(.97)}
 .intro.opening .seam{opacity:1;transform:scaleY(1);transition-delay:.3s}
-.intro.parting .door.l{transform:rotateY(82deg);opacity:0}
-.intro.parting .door.r{transform:rotateY(-82deg);opacity:0}
-.intro.parting .seam{opacity:0;transform:scale(90,1);transition:transform 1.5s cubic-bezier(.2,.7,.2,1),opacity 1.3s .15s}
+/* leaving: the doors turn plain black and simply fade to clear, so the painting shows through */
+.intro.parting{pointer-events:none}
+.intro.parting .door{width:50%;background:#000;opacity:0;transition:opacity 2.6s cubic-bezier(.4,0,.2,1)}
+.intro.parting .door svg{opacity:0;transition:opacity .5s}
+.intro.parting .seam{opacity:0;transition:opacity .5s}
 
 /* the shelf and the ledger, opened over the room */
 .pane{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:var(--ink);overflow:hidden}
@@ -858,9 +860,10 @@ function enter(withFire){
   const done=()=>{intro.hidden=true;outside.forEach(el=>el.inert=false);cv.focus({preventScroll:true});sceneCap(fine?'Trage ca să privești în jur':'Glisează ca să privești în jur','Urmează runele aprinse spre raft, balcon și șemineu',6500)};
   const open=()=>{entered=true;document.documentElement.classList.add('entered');dirty=true};
   if(RM){open();cam.fv=base;cam.b=1;done();return}
+  // the stage fades and a line of firelight appears between the doors, then they swing apart while the room brightens behind them and the whole entrance dissolves
   intro.classList.add('opening');
-  setTimeout(open,800);
-  setTimeout(done,2700);
+  setTimeout(()=>{intro.classList.add('parting');open()},950);
+  setTimeout(done,3800);
 }
 $('#inFire').addEventListener('click',e=>{e.stopPropagation();enter(true)});
 $('#inQuiet').addEventListener('click',e=>{e.stopPropagation();enter(false)});
