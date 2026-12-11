@@ -218,6 +218,8 @@ h1{margin:0 0 12px;font:600 clamp(36px,5vw,56px)/1.03 "Cormorant Garamond",Georg
 .ed{margin-top:10px;font-size:14px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
 .txt .rh{margin-top:0}
 .rec{position:relative;font-size:21px;line-height:1.55;font-style:italic;color:#2e1a0e;padding-left:18px;border-left:3px solid #b8924c}
+.sr{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:18px 0 0!important;padding:10px 14px;border:1px solid #d3bb8c;border-radius:8px;background:rgba(184,146,76,.1);font-size:17px;color:#3a2412}
+.sr b{font:600 13px/1.4 "Cormorant SC",serif;letter-spacing:.2em;text-transform:lowercase;color:#7a1622}
 .buy{margin-top:18px;padding-top:14px;border-top:1px solid #d9c7a2}
 .buy h3{margin-top:0}
 .links{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 0!important}
@@ -325,6 +327,7 @@ h1{margin:0 0 12px;font:600 clamp(36px,5vw,56px)/1.03 "Cormorant Garamond",Georg
       <nav class="lib" id="lib" aria-label="Previzualizare: toate cărțile" hidden></nav>
       <h3 class="rh">De ce ți-o recomand</h3>
       <p class="rec" id="mr"></p>
+      <p class="sr" id="msr"><b>Serie</b><span></span></p>
       <ul class="tags" id="mtg"></ul>
       <div id="mab"><h3>Despre ce e vorba</h3><p id="mbl"></p></div>
       <p class="pair" id="mpw"><b>De savurat alături:</b> <span id="mp"></span></p>
@@ -340,45 +343,47 @@ h1{margin:0 0 12px;font:600 clamp(36px,5vw,56px)/1.03 "Cormorant Garamond",Georg
 const Y=2026,XM=new Date(Y,11,25),DAY=864e5,D=Math.PI/180;
 // d: night · t: title · s: spine title · n: spine name · c: leather colour · h/w: spine height and width · e: cover emblem
 const BOOKS=[
-{d:12,t:"Alchemised",s:"Alchemised",n:"SenLinYu",a:"SenLinYu",ed:"Editura Bookzone",k:"Fantasy întunecat, născut din fan fiction",c:"#1f3d2e",h:93,w:1.15,e:"alch",
+{d:12,t:"Alchemised",s:"Alchemised",n:"SenLinYu",a:"SenLinYu",sr:0,ed:"Editura Bookzone",k:"Fantasy întunecat, născut din fan fiction",c:"#1f3d2e",h:93,w:1.15,e:"alch",
 r:"Dacă ți-a plăcut universul Harry Potter, cartea asta este un fan fiction super fain inspirat din povestea lui Hermione și Draco. Este foarte bine scrisă.",
 m:["Harry Potter","Hermione și Draco","foarte bine scrisă"],L:[["Bookzone","https://bookzone.ro/carte/alchemised-editie-2026-bkz"],["Libris","https://www.libris.ro/carte/alchemised-senlinyu/45157056"]]},
-{d:13,t:"Al cincilea anotimp",s:"Al cincilea anotimp",n:"Jemisin",a:"N.K. Jemisin",ed:"Editura Paladin",ser:"Seria „Pământul sfărâmat”, vol. 1",k:"Fantasy post-apocaliptic",c:"#3a2a26",h:90,w:1.05,e:"obel",
+{d:13,t:"Al cincilea anotimp",s:"Al cincilea anotimp",n:"Jemisin",a:"N.K. Jemisin",sr:"Pământul sfărâmat · trilogie, 3 cărți · aceasta este vol. 1",ed:"Editura Paladin",ser:"Seria „Pământul sfărâmat”, vol. 1",k:"Fantasy post-apocaliptic",c:"#3a2a26",h:90,w:1.05,e:"obel",
 r:"Este mult mai dark, nu este romance și are loc într-o lume post-apocaliptică. Sistemul și universul magic sunt complet diferite față de orice altceva am citit până acum.",
 m:["dark","fără romance","post-apocaliptic","magie cum n-ai mai văzut"],L:[["Editura Paladin","https://www.editura-paladin.ro/info/carte/pamantul-sfaramat-1-al-cincilea-anotimp"],["Elefant","https://www.elefant.ro/al-cincilea-anotimp-prima-carte-din-seria-pamantul-sfaramat_5c5430f1-d3fc-49f8-b4f1-d6137b2c936c"]]},
-{d:14,t:"The Plated Prisoner",s:"The Plated Prisoner",n:"Kennedy",a:"Raven Kennedy",ser:"În română: Gild, Glint, Gleam",k:"Romantasy slow burn",c:"#86641c",h:96,w:1.2,e:"cage",
+{d:14,t:"The Plated Prisoner",s:"The Plated Prisoner",n:"Kennedy",a:"Raven Kennedy",sr:"The Plated Prisoner · 6 cărți în total",ser:"În română: Gild, Glint, Gleam",k:"Romantasy slow burn",c:"#86641c",h:96,w:1.2,e:"cage",
 r:"Toată seria este delicioasă, cu romantasy slow burn. Are una dintre cele mai faine dezvoltări de personaj principal feminin care se întâmplă pe întregul parcurs al cărților.",
 m:["romantasy","slow burn","eroină care crește"],L:[["Gild (vol. 1) la Bookzone","https://bookzone.ro/carte/gild"],["Toată seria la Bookzone","https://bookzone.ro/autor/raven-kennedy"]]},
-{d:15,t:"Zori de onix",s:"Zori de onix",n:"Golden",a:"Kate Golden",ed:"Editura Litera",ser:"Seria „Pietrele sacre”, vol. 1",k:"Romantasy",c:"#26232e",h:88,w:1,e:"gem",
+{d:15,t:"Zori de onix",s:"Zori de onix",n:"Golden",a:"Kate Golden",sr:"Pietrele sacre · trilogie, 3 cărți · aceasta este vol. 1",ed:"Editura Litera",ser:"Seria „Pietrele sacre”, vol. 1",k:"Romantasy",c:"#26232e",h:88,w:1,e:"gem",
 r:"Merge foarte bine, are o curgere plăcută și este faină — toată seria este faină. Personajul principal este healer, trebuie să-și ascundă puterile și include și element de romance.",
 m:["se citește ușor","eroină vindecătoare","puteri ascunse","romance"],L:[["Libris","https://www.libris.ro/carte/zori-de-onix-seria-pietrele-sacre-vol-1-kate-golden/36819608"],["Bookzone","https://bookzone.ro/carte/zori-de-onix"]]},
-{d:16,t:"Urzică și oase",s:"Urzică și oase",n:"Kingfisher",a:"T. Kingfisher",ed:"Editura Nemira",k:"Basm întunecat, cu mult umor",c:"#3d4a33",h:87,w:1,e:"nettle",
+{d:16,t:"Urzică și oase",s:"Urzică și oase",n:"Kingfisher",a:"T. Kingfisher",sr:0,ed:"Editura Nemira",k:"Basm întunecat, cu mult umor",c:"#3d4a33",h:87,w:1,e:"nettle",
 r:"Nu am citit încă această carte, dar am citit mai multe cărți de la T. Kingfisher care mi-au plăcut foarte mult: seria de patru cărți The Saint of Steel (toate patru cu paladini — preferata mea), Swordheart (parte dintr-o trilogie) și un horror, The Twisted Ones. Are un stil de scris foarte funny. Nu am putut să le pun pe celelalte pe listă pentru că nu au fost traduse în română — asta e singura tradusă la noi. Probabil o să o citesc și eu împreună cu tine!",
 m:["scris foarte funny","o citim împreună","prima tradusă la noi"],L:[["Libris","https://www.libris.ro/carte/urzica-si-oase-t-kingfisher/38424778"]]},
-{d:17,t:"A Discovery of Witches",s:"A Discovery of Witches",n:"Harkness",a:"Deborah Harkness",y:2011,k:"Vrăjitoare, vampiri și biblioteci vechi",c:"#4a1a2c",h:97,w:1.2,e:"castle",
-b:"Diana Bishop, istoric și vrăjitoare care s-a lepădat de magie, cere un manuscris fermecat la Biblioteca Bodleiană din Oxford și trezește toate făpturile din oraș. Matthew Clairmont, un vampir vechi de secole, devine foarte interesat de ea, iar firul poveștii duce la castelul familiei lui din Franța.",
-f:"Cea mai romantică poveste de pe raft, toată numai lumină de lumânări: iubire interzisă, un castel în Franța și vin foarte vechi.",m:["castel","iubire interzisă","dark academia"],p:"Un pahar de vin roșu vechi, decantat"},
-{d:18,t:"Emily Wilde’s Encyclopaedia of Faeries",s:"Emily Wilde",n:"Fawcett",a:"Heather Fawcett",y:2023,k:"Fantasy academic și tihnit",c:"#4f6b5a",h:84,w:.95,e:"moon",
-b:"Emily Wilde, profesoară la Cambridge, pleacă într-un sat nordic izolat și înzăpezit ca să studieze făpturile ascunse ale locului pentru enciclopedia la care lucrează. Colegul ei, fermecătorul și exasperantul Wendell Bambleby, apare neinvitat și are și el secretele lui.",
-f:"Scrisă ca jurnalul de teren al lui Emily, e povestea de dragoste livrescă de iarnă pentru o noapte cu pături și ninsoare.",m:["înzăpezit","din rivali, îndrăgostiți","tihnit"],p:"Cafea cu frișcă și o chiflă cu cardamom"},
-{d:19,t:"The Shadow of the Wind",s:"The Shadow of the Wind",n:"Ruiz Zafón",a:"Carlos Ruiz Zafón",y:2001,k:"Mister literar gotic",c:"#3b2f2a",h:93,w:1.05,e:"quill",
+{d:17,t:"Un strop de întuneric",s:"Un strop de întuneric",n:"St. Clair",a:"Scarlett St. Clair",ser:"Seria „Hades x Persefona”, vol. 1",sr:"Hades x Persefona · 4 cărți în seria principală · aceasta este vol. 1",k:"Retelling mitologic, urban fantasy",c:"#2c1430",h:91,w:1.05,e:"pom",
+r:"Seria asta curge foarte fain — am ascultat cărțile cu drag în timp ce făceam orice altceva. Mie îmi sunt tare dragi toate poveștile cu zei greci, iar asta este un retelling despre Persefona și Hades. Îi super faină personalitatea Persefonei, cum și-a imaginat-o autoarea și cum relaționează cu toți. Are un vibe de urban fantasy (fantasy la oraș), ea fiind la început la universitate. O să vezi, e faină — recomand toată seria!",
+m:["zei greci","retelling","urban fantasy","perfectă ca audiobook"],L:[["Libris","https://www.libris.ro/carte/un-strop-de-intuneric-seria-hades-x-persefona-vol-1-scarlett-st-clair/27154197"]]},
+{d:18,t:"Mici favoruri",s:"Mici favoruri",n:"Craig",a:"Erin A. Craig",sr:0,k:"Basm cozy, cu un strop de horror",c:"#6a3c1e",h:86,w:.95,e:"bee",
+r:"Este un cozy fairy tale, dar și puțin horror — un mix fain de cozy și slightly horror / scary. Mi-a plăcut foarte mult, mai ales prima parte, care are atmosfera primilor coloniști (settlers) din SUA, când veneau cu caravanele, se stabileau într-un loc și își făceau un orășel. Urmărim experiența uneia dintre fetele unei familii de acolo.",
+m:["cozy","puțin horror","coloniști","basm"],L:[["Libris","https://www.libris.ro/carte/mici-favoruri-erin-a-craig/28336280"]]},
+{d:19,t:"The Shadow of the Wind",s:"The Shadow of the Wind",n:"Ruiz Zafón",a:"Carlos Ruiz Zafón",sr:"Cimitirul Cărților Uitate · 4 cărți · aceasta este vol. 1",y:2001,k:"Mister literar gotic",c:"#3b2f2a",h:93,w:1.05,e:"quill",
 b:"În Barcelona de după război, fiul unui librar e dus în tainicul Cimitir al Cărților Uitate și i se îngăduie să adopte un singur volum. Autorul lui a dispărut, iar cineva arde de ani de zile fiecare exemplar al romanelor sale.",
 f:"Singura carte de pe raft care nu e chiar fantasy, deși labirintul ei de cărți uitate pare magie curată.",m:["gotic","mister","livresc"],p:"Café con leche sau un coniac mic"},
-{d:20,t:"The Invisible Life of Addie LaRue",s:"Addie LaRue",n:"Schwab",a:"V. E. Schwab",y:2020,k:"Fantasy romantic",c:"#2d2a4a",h:88,w:1,e:"star",
+{d:20,t:"The Invisible Life of Addie LaRue",s:"Addie LaRue",n:"Schwab",a:"V. E. Schwab",sr:0,y:2020,k:"Fantasy romantic",c:"#2d2a4a",h:88,w:1,e:"star",
 b:"În Franța anului 1714, Addie face un târg disperat cu un zeu al întunericului: o viață trăită în libertate, cât de lungă își dorește. Prețul e că toți cei pe care îi întâlnește o uită. Trei sute de ani mai târziu, într-o librărie din New York, cineva își amintește numele ei.",
 f:"Melancolică, romantică și plină de ceruri înstelate: o carte pentru când focul se stinge încet și încă nu-ți vine să te culci.",m:["dulce-amar","Franța","iubire peste secole"],p:"Vin fiert cu coajă de portocală"},
-{d:21,t:"The Starless Sea",s:"The Starless Sea",n:"Morgenstern",a:"Erin Morgenstern",y:2019,k:"Fantasy labirintic",c:"#1c3b4a",h:95,w:1.1,e:"key",
+{d:21,t:"The Starless Sea",s:"The Starless Sea",n:"Morgenstern",a:"Erin Morgenstern",sr:0,y:2019,k:"Fantasy labirintic",c:"#1c3b4a",h:95,w:1.1,e:"key",
 b:"Zachary Ezra Rawlins, student la master, găsește în biblioteca universității o carte fără etichetă și, în ea, o scenă din propria copilărie. Indiciile ei îl duc printr-o ușă spre un port subteran uriaș, plin de povești, chei și societăți secrete, pe țărmul unei mări fără stele.",
 f:"Ca o plimbare la miezul nopții printr-o bibliotecă luminată de lumânări, în care fiecare încăpere se deschide spre altă poveste.",m:["ca în vis","biblioteci","cutie cu enigme"],p:"Lapte cald cu vanilie și miere"},
-{d:22,t:"Jonathan Strange & Mr Norrell",s:"Strange & Norrell",n:"Clarke",a:"Susanna Clarke",y:2004,k:"Fantasy istoric",c:"#4a5228",h:98,w:1.25,e:"crown",
+{d:22,t:"Jonathan Strange & Mr Norrell",s:"Strange & Norrell",n:"Clarke",a:"Susanna Clarke",sr:0,y:2004,k:"Fantasy istoric",c:"#4a5228",h:98,w:1.25,e:"crown",
 b:"În Anglia epocii Regenței, magia e ceva despre care domnii doar scriu, până când retrasul domn Norrell dovedește că încă se mai poate face. Își ia un discipol strălucit, pe Jonathan Strange, iar parteneriatul lor se acrește în rivalitate, în timp ce o magie mai veche și mai stranie se trezește dincolo de gardurile vii.",
 f:"Cărămida cea mare pentru cele mai lungi nopți, cu note de subsol, baluri și drumuri spre Țara Zânelor.",m:["Regență","note de subsol","neliniștitor"],p:"Un pahar de Madeira și o felie de cozonac"},
-{d:23,t:"Beauty",s:"Beauty",n:"McKinley",a:"Robin McKinley",y:1978,k:"Basm romantic",c:"#7a1f2b",h:85,w:.9,e:"rose",
+{d:23,t:"Beauty",s:"Beauty",n:"McKinley",a:"Robin McKinley",sr:0,y:1978,k:"Basm romantic",c:"#7a1f2b",h:85,w:.9,e:"rose",
 b:"Frumoasa și Bestia, spusă de o eroină îndrăgostită de cărți, care ar prefera să citească decât să fie frumoasă. Când tatăl ei pierde totul, ea pleacă în locul lui spre un castel fermecat din adâncul pădurii și găsește o Bestie a cărei bibliotecă adăpostește cărți care încă nu au fost scrise.",
 f:"Ultima noapte îi aparține primei mari iubiri dintr-o bibliotecă de castel: un castel, un trandafir, o Bestie și foc în fiecare șemineu.",m:["Frumoasa și Bestia","biblioteci","tandru"],p:"Ciocolată caldă cu frișcă și ultima bucată de turtă dulce"}
 ];
 const arm='M50 50V12M50 22l-7-7M50 22l7-7M50 33l-9-7M50 33l9-7';
 const EMB={
+pom:'<path class="f" d="M50 26c-20 0-34 16-34 36s15 30 34 30 34-10 34-30-14-36-34-36z"/><path d="M40 28l-4-14 9 7 5-11 5 11 9-7-4 14"/><g class="k"><circle cx="40" cy="58" r="3.4"/><circle cx="52" cy="52" r="3.4"/><circle cx="62" cy="62" r="3.4"/><circle cx="48" cy="68" r="3.4"/><circle cx="58" cy="75" r="3.4"/><circle cx="38" cy="73" r="3.4"/></g>',
+bee:'<path class="f" d="M50 34c9 0 14 9 14 22S58 84 50 88c-8-4-14-19-14-32s5-22 14-22z"/><path class="ln" d="M37 50h26M36 62h28M39 74h22"/><path d="M48 34c-2-8-8-14-14-16M52 34c2-8 8-14 14-16"/><path d="M38 44C24 30 10 34 12 44s16 10 26 4zM62 44c14-14 28-10 26 0s-16 10-26 4z"/>',
 nettle:'<path d="M50 92V30"/><path class="f" d="M50 30c-14-4-22-14-22-24 12 2 20 10 22 24zM50 30c14-4 22-14 22-24-12 2-20 10-22 24z"/><path class="f" d="M50 56c-16-2-26-12-28-22 14 0 24 8 28 22zM50 56c16-2 26-12 28-22-14 0-24 8-28 22z"/><path d="M22 82h56"/><circle cx="19" cy="78" r="4.5"/><circle cx="19" cy="86" r="4.5"/><circle cx="81" cy="78" r="4.5"/><circle cx="81" cy="86" r="4.5"/>',
 alch:'<circle cx="50" cy="52" r="40"/><path d="M50 12 84.6 72H15.4z"/><path d="M33 40h34v32H33z"/><circle cx="50" cy="56" r="11"/><circle class="f" cx="50" cy="56" r="3.5"/>',
 obel:'<path class="f" d="M50 6l12 18-4 46-8 12-8-12-4-46z"/><path d="M38 24h24M42 70h16"/><path d="M14 92l12-10 10 6 14-8 14 8 10-6 12 10"/>',
@@ -503,6 +508,7 @@ function show(d){
   const put=(id,v)=>{const el=$(id);el.textContent=v||'';el.hidden=!v};
   put('#ms',b.ser);put('#med',b.ed);
   $('#mr').textContent=b.r||b.f;
+  $('#msr').hidden=b.sr===undefined;$('#msr span').textContent=b.sr?'Da — '+b.sr:'Nu — carte de sine stătătoare';
   $('#mab').hidden=!b.b;$('#mbl').textContent=b.b||'';
   $('#mpw').hidden=!b.p;$('#mp').textContent=b.p||'';
   $('#mbuy').hidden=!b.L;$('#ml').innerHTML=(b.L||[]).map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join('');
