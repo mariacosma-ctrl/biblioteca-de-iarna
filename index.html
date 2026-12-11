@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biblioteca de iarnă · Calendar de Advent</title>
+<meta name="claude:search" content="A Romanian-language advent calendar, Biblioteca de iarnă (the winter library), for December 2026 set inside a painted 360-degree gothic library at night, with a balcony overlooking a glittering city in the mountains. It opens on black, where runes resolve into the title and an invitation, then two doors swing open onto the library; you drag to look around and follow glowing runes to the shelf, the balcony and the hearth. Twelve wax-sealed books unseal one per night from 12 to 23 December, each opening into a fantasy reading recommendation with mood tags and a drink pairing. Also called a book advent calendar or reading countdown.">
+<meta name="description" content="Un calendar de Advent cu douăsprezece cărți, câte una în fiecare noapte, de pe 12 decembrie până în Ajun, într-o bibliotecă de castel în noapte de iarnă.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ro_RO">
+<meta property="og:title" content="Biblioteca de iarnă · Calendar de Advent">
+<meta property="og:description" content="Douăsprezece cărți pecetluite, câte una în fiecare noapte până la Crăciun.">
+<meta property="og:url" content="https://mariacosma-ctrl.github.io/biblioteca-de-iarna/">
+<meta property="og:image" content="https://mariacosma-ctrl.github.io/biblioteca-de-iarna/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Cormorant+SC:wght@500;600;700&family=Noto+Sans+Runic&display=swap">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+/* VOICE in Romanian, addressed as tu; occasion: hushed, romantic, candlelit gothic winter night, cinematic like a film's opening
+   IDEA you stand inside a painted 360-degree château library; glowing runes in the room lead to the advent shelf, the balcony over a city of starlight and the hearth
+   PICTURE the panorama itself, full screen in WebGL, gently alive: candles flicker, stars and city lights twinkle, snow drifts past the arches
+   COLOUR night-blue sky, amber candlelight, walnut and gilt, wax-seal red, letterbox black bars
+   TYPE Cormorant Garamond display + EB Garamond text, Cormorant SC for carved inscriptions and the bars (IM Fell has no ă, ș or ț), Noto Sans Runic for the cipher and the runes
+   LAYOUT full-screen scene between a top and a bottom letterbox bar; the shelf and ledger open as a dimmed overlay over the room, the book card above that */
+:root{color-scheme:dark;--wood:#3e2416;--woodhi:#6a4128;--woodlo:#1d0f08;--gilt:#d6b06a;--gilthi:#f4dfa6;--ink:#f3e8d8;--soft:#d3c0a6;--parch:#f4ead3;--pink:#2d1c12;--black:#050302}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html{background:var(--black)}
+body{margin:0;overflow:hidden;overscroll-behavior:none;color:var(--ink);font:17px/1.6 "EB Garamond",Georgia,serif;background:var(--black)}
+button{font:inherit}
+.view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:0}
+.view.drag{cursor:grabbing}
+.flat{position:fixed;inset:0;background:var(--black) center/auto 100% no-repeat}
+.load{position:fixed;left:50%;top:50%;z-index:2;translate:-50% -50%;margin:0;font:italic 500 19px/1.3 "Cormorant Garamond",serif;color:var(--soft);transition:opacity .6s}
+.spots{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 1.2s .6s}
+.entered .spots{opacity:1}
+.paneled .spots{opacity:0;transition:opacity .3s}
+.spot{pointer-events:auto;position:absolute;left:0;top:0;width:72px;height:72px;margin:-36px 0 0 -36px;padding:0;border:0;border-radius:50%;background:none;color:#fff6e0;font:400 36px/72px "Noto Sans Runic",serif;text-align:center;cursor:pointer;will-change:transform;backface-visibility:hidden}
+.spot:before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,rgba(255,196,120,.32),rgba(255,160,80,.1) 55%,transparent);animation:breathe 3.6s ease-in-out infinite;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.spot i{position:relative;display:block;font-style:normal;text-shadow:0 0 10px rgba(255,205,130,.95),0 0 30px rgba(255,150,60,.75);transition:transform .5s cubic-bezier(.2,.8,.2,1),text-shadow .5s}
+.spot:hover i,.spot:focus-visible i{transform:scale(1.3);text-shadow:0 0 12px rgba(255,220,160,1),0 0 40px rgba(255,160,70,.9)}
+.spot:hover:before,.spot:focus-visible:before{transform:scale(1.45)}
+.spot:focus-visible{outline:0}
+.spot:focus-visible:after{content:"";position:absolute;inset:4px;border-radius:50%;box-shadow:0 0 0 2px var(--gilthi)}
+.spot.off,.edge.off{visibility:hidden}
+@keyframes breathe{50%{opacity:.55}}
+.edge{pointer-events:auto;position:absolute;top:0;display:flex;align-items:center;gap:10px;min-height:46px;padding:0 16px;border:0;color:var(--gilthi);font:600 14px/1 "Cormorant SC",serif;letter-spacing:.2em;text-transform:lowercase;cursor:pointer;background:linear-gradient(90deg,rgba(5,3,2,.8),rgba(5,3,2,.45) 70%,transparent)}
+.edge.l{left:0}
+.edge.r{right:0;flex-direction:row-reverse;background:linear-gradient(270deg,rgba(5,3,2,.8),rgba(5,3,2,.45) 70%,transparent)}
+.edge b{font:400 22px/1 "Noto Sans Runic",serif;color:#fff6e0;text-shadow:0 0 10px rgba(255,200,120,.9)}
+.edge:hover,.edge:focus-visible{text-shadow:0 0 12px rgba(255,190,110,.8);outline:0}
+.edge:focus-visible span{text-decoration:underline;text-underline-offset:6px}
+.bar{position:fixed;left:0;right:0;z-index:6;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:0 max(3vw,14px);background:var(--black);font:600 13px/1 "Cormorant SC",serif;letter-spacing:.24em;text-transform:lowercase;color:rgba(211,192,166,.72)}
+.bar.t{top:0;height:40px}
+.bar.b{bottom:0;min-height:50px;padding-bottom:env(safe-area-inset-bottom)}
+.bar b{font-weight:700;color:var(--ink)}
+.bar .sep{margin:0 .6em;color:rgba(214,176,106,.6)}
+.cd b{color:var(--gilthi);font-size:15px}
+.cd.xm .far{display:none}
+.ptop button,.ptop>span{white-space:nowrap}
+.hint{flex:1;text-align:center;transition:opacity .8s}
+.acts{display:flex;gap:2px}
+.acts button{min-height:44px;padding:0 11px;border:0;background:none;color:var(--gilthi);font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;white-space:nowrap}
+.acts button:hover,.acts button:focus-visible{text-shadow:0 0 12px rgba(255,190,110,.75);outline:0}
+.acts button:focus-visible{text-decoration:underline;text-underline-offset:6px}
+.acts svg{width:11px;height:13px;margin-right:7px;fill:currentColor;vertical-align:-1px}
+.snd[aria-pressed=true]{color:#ffd391;text-shadow:0 0 12px rgba(255,170,80,.9)}
+.snd:disabled{opacity:.4;cursor:default}
+.prev{display:none;position:fixed;top:40px;left:0;right:0;z-index:5;margin:0;padding:7px 16px;text-align:center;background:rgba(214,176,106,.92);color:#2a1808;font-size:15px;line-height:1.35}
+.preview .prev{display:block}
+.cap{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));z-index:7;width:max-content;max-width:calc(100vw - 32px);padding:12px 28px 13px;text-align:center;pointer-events:none;background:radial-gradient(closest-side,rgba(5,3,2,.88),rgba(5,3,2,.6) 70%,transparent);opacity:0;transform:translate(-50%,8px);transition:opacity .4s,transform .4s}
+.cap.on{opacity:1;transform:translate(-50%,0)}
+.cap b{display:block;font:600 16px/1.3 "Cormorant SC",serif;letter-spacing:.22em;text-transform:lowercase;color:var(--gilthi);text-shadow:0 0 12px rgba(255,190,110,.5)}
+.cap span{display:block;margin-top:3px;font:italic 500 18px/1.3 "Cormorant Garamond",serif;color:var(--soft)}
+.pane .cap{bottom:max(22px,env(safe-area-inset-bottom))}
+
+/* the opening */
+.intro{display:none;position:fixed;inset:0;z-index:100;place-items:center;overflow:hidden;perspective:1400px;color:var(--ink)}
+.js .intro{display:grid}
+.intro[hidden]{display:none}
+.door{position:absolute;top:0;bottom:0;width:50.4%;background:radial-gradient(110% 70% at var(--hx) 50%,#100a07,#030201 72%);transition:transform 1.7s cubic-bezier(.6,0,.25,1),opacity 1.7s cubic-bezier(.7,0,.9,.4)}
+.door.l{left:0;--hx:100%;transform-origin:0 50%}
+.door.r{right:0;--hx:0%;transform-origin:100% 50%}
+.door svg{position:absolute;top:7%;bottom:7%;left:12%;width:76%;height:86%;fill:none;stroke:rgba(214,176,106,.08);stroke-width:1.2}
+.door .ring{stroke:rgba(214,176,106,.16);stroke-width:2}
+.seam{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:linear-gradient(transparent,#ffcf86 16%,#fff3d2 50%,#ffcf86 84%,transparent);box-shadow:0 0 24px 6px rgba(255,170,80,.55),0 0 90px 30px rgba(255,140,60,.25);opacity:0;transform:scaleY(0);transition:transform .7s cubic-bezier(.3,.7,.2,1),opacity .5s}
+.stage{position:relative;z-index:2;width:min(660px,calc(100vw - 40px));max-height:100svh;overflow:auto;padding:24px 0;text-align:center;transition:opacity .5s,transform .7s}
+.fl{display:block;width:10px;height:22px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(circle at 50% 72%,#fff7d0,#ffb347 50%,rgba(255,120,40,0) 76%);box-shadow:0 0 22px 8px rgba(255,170,80,.3);animation:fl 1.5s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes fl{to{transform:scale(.9,1.1) rotate(3deg)}}
+.stage .fl{margin:0 auto 26px}
+.kick{margin:0;font:600 14px/1.2 "Cormorant SC",serif;letter-spacing:.34em;text-transform:lowercase;color:var(--gilt)}
+.kick:before,.kick:after{content:"";display:inline-block;width:22px;height:1px;margin:0 14px;vertical-align:middle;background:currentColor;opacity:.6}
+.itl{margin:16px 0 4px;font:500 clamp(30px,6.4vw,60px)/1.12 "Cormorant Garamond",serif;letter-spacing:.14em;text-transform:uppercase;color:#fff4dc}
+.itl .w{display:inline-block;white-space:nowrap}
+.itl .c{position:relative;display:inline-block;color:transparent;transition:color .7s,text-shadow 1.2s}
+.itl .c i{position:absolute;left:0;right:0;top:0;font-style:normal;font-family:"Noto Sans Runic",serif;letter-spacing:0;text-align:center;color:var(--gilt);opacity:0;transition:opacity .3s}
+.itl .c.rn i{opacity:.75}
+.itl .c.ok{color:#fff4dc;text-shadow:0 0 20px rgba(255,196,120,.6),0 0 2px rgba(255,240,205,.9)}
+.isub{margin:0 0 22px;font:italic 500 clamp(18px,2.3vw,22px)/1.3 "Cormorant Garamond",serif;color:var(--soft)}
+.inv p{margin:0 auto 8px;max-width:34em;font:italic 400 clamp(17px,2.1vw,20px)/1.5 "EB Garamond",serif;color:#eadfca;text-wrap:balance}
+.ent{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-top:30px}
+.ent button{min-height:46px;padding:0 16px;border:0;background:none;color:var(--gilthi);font:600 16px/1 "Cormorant SC",serif;letter-spacing:.24em;text-transform:lowercase;cursor:pointer;text-decoration:underline 1px transparent;text-underline-offset:8px;transition:text-shadow .3s,text-decoration-color .3s}
+.ent button:hover,.ent button:focus-visible{text-shadow:0 0 14px rgba(255,196,120,.75);text-decoration-color:rgba(214,176,106,.7);outline:0}
+.ent span{width:1px;height:18px;background:rgba(214,176,106,.5)}
+.fine{margin:16px auto 0;max-width:30em;font-size:14px;line-height:1.45;color:rgba(211,192,166,.62)}
+.rv{opacity:0;transform:translateY(8px);transition:opacity 1s,transform 1s}
+.rv.on{opacity:1;transform:none}
+.intro.opening .stage{opacity:0;transform:scale(.97)}
+.intro.opening .seam{opacity:1;transform:scaleY(1);transition-delay:.3s}
+.intro.parting .door.l{transform:rotateY(82deg);opacity:0}
+.intro.parting .door.r{transform:rotateY(-82deg);opacity:0}
+.intro.parting .seam{opacity:0;transform:scale(90,1);transition:transform 1.5s cubic-bezier(.2,.7,.2,1),opacity 1.3s .15s}
+
+/* the shelf and the ledger, opened over the room */
+.pane{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:var(--ink);overflow:hidden}
+.pane::backdrop{background:rgba(5,3,2,.5)}
+.pscroll{height:100%;overflow:auto;overscroll-behavior:contain;background:linear-gradient(rgba(10,7,5,.72),rgba(10,7,5,.9))}
+.pane[open] .pin{animation:rise .5s cubic-bezier(.2,.8,.2,1)}
+.pin{max-width:1020px;margin:0 auto;padding:0 max(4vw,16px) 56px}
+.ptop{position:sticky;top:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;margin:0 calc(-1*max(4vw,16px));padding:0 max(4vw,16px);background:linear-gradient(rgba(5,3,2,.96),rgba(5,3,2,.85));font:600 13px/1 "Cormorant SC",serif;letter-spacing:.24em;text-transform:lowercase;color:rgba(211,192,166,.72)}
+.ptop button{min-height:44px;padding:0;border:0;background:none;color:var(--gilthi);font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
+.ptop button:hover,.ptop button:focus-visible{text-shadow:0 0 12px rgba(255,190,110,.75);outline:0}
+.ptop button:focus-visible{text-decoration:underline;text-underline-offset:6px}
+.phead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 44px;align-items:end;padding:30px 0 26px}
+h1{margin:0 0 12px;font:600 clamp(36px,5vw,56px)/1.03 "Cormorant Garamond",Georgia,serif;letter-spacing:-.015em;color:var(--gilthi);text-wrap:balance;text-shadow:0 0 26px rgba(255,180,100,.28)}
+.lede{margin:0;max-width:60ch;color:var(--soft)}
+#status{margin:12px 0 0;font-style:italic;font-size:18px}
+.plaque{display:grid;grid-template-columns:auto auto;align-items:center;gap:2px 14px;padding:14px 24px 12px;border-radius:6px;color:#3a2210;background:linear-gradient(160deg,#f6e3ad,#c9a05a 45%,#e9cd8a 62%,#a77d38);box-shadow:inset 0 0 0 2px rgba(255,248,220,.5),inset 0 0 0 5px rgba(90,55,15,.35),0 12px 30px rgba(0,0,0,.45)}
+.plaque .n{grid-row:span 2;font:700 clamp(48px,6vw,64px)/.9 "Cormorant Garamond",serif;font-variant-numeric:lining-nums}
+.plaque .u{font:600 19px/1.1 "Cormorant Garamond",serif}
+.plaque .clk{font-variant-numeric:tabular-nums;font-size:16px;white-space:nowrap}
+.case{display:flex;flex-direction:column;padding:0 clamp(12px,1.8vw,22px);border-radius:0 0 4px 4px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 2px,transparent 2px 9px),linear-gradient(90deg,var(--woodlo),var(--wood) 2%,var(--woodhi) 5%,var(--wood) 9%,var(--wood) 91%,var(--woodhi) 95%,var(--wood) 98%,var(--woodlo));box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.crown{position:relative;margin:0 calc(-1*clamp(12px,1.8vw,22px));padding:58px 12px 14px;text-align:center;background:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 2px,transparent 2px 9px),linear-gradient(var(--woodhi),var(--wood) 55%,var(--woodlo));border-bottom:3px double var(--gilt);clip-path:polygon(0 100%,0 18px,14px 0,28px 18px,28px 48px,calc(50% - 76px) 48px,50% 0,calc(50% + 76px) 48px,calc(100% - 28px) 48px,calc(100% - 28px) 18px,calc(100% - 14px) 0,100% 18px,100% 100%)}
+.crown:before{content:"";position:absolute;left:28px;right:28px;top:48px;height:2px;background:linear-gradient(90deg,transparent,var(--gilt) 12%,var(--gilt) 88%,transparent);opacity:.55}
+.ros{position:absolute;left:50%;top:15px;width:30px;height:30px;margin-left:-15px;color:var(--gilthi);fill:none;stroke:var(--gilthi);stroke-width:1.6;filter:drop-shadow(0 0 5px rgba(255,190,110,.8));animation:ros 4s ease-in-out infinite}
+@keyframes ros{50%{filter:drop-shadow(0 0 10px rgba(255,200,120,1))}}
+.crown span{display:inline-block;padding:2px 24px;font:600 clamp(18px,2vw,24px)/1.3 "Cormorant SC",serif;letter-spacing:.24em;text-transform:lowercase;color:var(--gilthi);text-shadow:0 0 14px rgba(255,196,120,.4);border-inline:1px solid color-mix(in srgb,var(--gilt) 50%,transparent)}
+.shelf{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:clamp(4px,.8vw,10px);height:clamp(206px,19vw,228px);padding:26px clamp(4px,1.2vw,16px) 0;margin-bottom:16px;background:linear-gradient(rgba(0,0,0,.6),transparent 26%),linear-gradient(90deg,#140905,#25140b 50%,#140905)}
+.shelf:before{content:"";position:absolute;left:0;right:0;top:0;height:22px;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.6));background:radial-gradient(circle at 0 100%,transparent 21.5px,#311b0f 22px) 50% 0/22px 22px,radial-gradient(circle at 100% 100%,transparent 21.5px,#311b0f 22px) 50% 0/22px 22px,radial-gradient(circle at 0 100%,transparent 20px,rgba(214,176,106,.55) 20.5px,transparent 21.5px) 50% 0/22px 22px,radial-gradient(circle at 100% 100%,transparent 20px,rgba(214,176,106,.55) 20.5px,transparent 21.5px) 50% 0/22px 22px}
+.shelf:after{content:"";position:absolute;left:calc(-1*clamp(12px,1.8vw,22px));right:calc(-1*clamp(12px,1.8vw,22px));bottom:-16px;height:16px;background:linear-gradient(#8a5a37,var(--wood) 25%,var(--woodlo));box-shadow:0 4px 8px rgba(0,0,0,.5);z-index:2}
+.plinth{height:26px;margin:0 calc(-1*clamp(12px,1.8vw,22px));background:linear-gradient(var(--wood),var(--woodlo));border-top:2px solid var(--gilt);border-radius:0 0 4px 4px}
+.bk{position:relative;flex:var(--w) 1 0;max-width:124px;height:var(--h);padding:0;border:0;border-radius:3px 3px 2px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;color:var(--gilthi);transform-origin:50% 100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 5px),linear-gradient(90deg,color-mix(in srgb,var(--c) 45%,#000),var(--c) 14%,color-mix(in srgb,var(--c) 72%,#fff) 30%,var(--c) 48%,color-mix(in srgb,var(--c) 55%,#000));box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),4px 0 8px rgba(0,0,0,.45)}
+.bk:hover{transform:translateY(-6px)}
+.bd{position:absolute;left:7%;right:7%;height:7px;border-block:1.5px solid var(--gilt)}
+.bd.t{top:6%}.bd.b{bottom:6%}
+.pl{margin-top:calc(6% + 13px);padding:3px 7px 4px;border:1px solid color-mix(in srgb,var(--gilt) 60%,transparent);border-radius:2px;background:rgba(0,0,0,.32);font:600 13px/1 "Cormorant Garamond",serif;text-align:center}
+.pl b{display:block;font-size:21px;line-height:1}
+.ti{flex:1;margin:10px 0 8px;overflow:hidden;writing-mode:vertical-rl;text-align:center;font:600 clamp(14px,1.3vw,17px)/1.12 "Cormorant Garamond",serif;text-shadow:0 1px 0 rgba(0,0,0,.6)}
+.au{margin-bottom:calc(6% + 13px);font:600 13px/1 "Cormorant Garamond",serif;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+.rb{display:none;position:absolute;left:-2px;right:-2px;top:54%;height:20px;margin-top:-10px;background:linear-gradient(#6c0c17,#b42433 45%,#6c0c17);box-shadow:0 2px 4px rgba(0,0,0,.5);transition:transform .5s,opacity .5s}
+.seal{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 38% 32%,#d6474f,#9e1b26 55%,#5f0b14);box-shadow:0 0 0 3px #86131e,0 3px 6px rgba(0,0,0,.6);color:#e2868a}
+.seal svg{width:58%;height:58%;fill:currentColor;filter:drop-shadow(0 -1px 0 rgba(0,0,0,.45))}
+.cue{display:none;position:absolute;left:0;right:0;bottom:calc(6% + 14px);text-align:center;font:italic 500 15px/1.1 "Cormorant Garamond",serif}
+.bk.sealed .rb,.bk.ready .rb{display:block}
+.bk.ready .cue{display:block}
+.bk.sealed .ti,.bk.sealed .au,.bk.ready .ti,.bk.ready .au{visibility:hidden}
+.bk.sealed::after{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(12,4,4,.4);pointer-events:none}
+.bk.ready .seal{animation:halo 2.4s ease-in-out infinite}
+@keyframes halo{50%{box-shadow:0 0 0 3px #86131e,0 0 22px 7px rgba(255,190,100,.7)}}
+.bk.pull{transform:translateY(-20%) rotate(-4deg)}
+.bk.pull .rb{transform:translateY(130%) rotate(10deg);opacity:0}
+.bk.wig{animation:wig .45s}
+@keyframes wig{25%{transform:rotate(-2.5deg)}50%{transform:rotate(2deg)}75%{transform:rotate(-1deg)}}
+.bk:focus-visible,.pn button:focus-visible,.x:focus-visible,#ledger button:focus-visible{outline:2px solid var(--gilthi);outline-offset:3px}
+.stk{flex:0 0 clamp(70px,8.5vw,108px);display:flex;flex-direction:column;align-items:center}
+.stk i{display:block;height:15px;margin-top:1px;border-radius:2px;background:linear-gradient(color-mix(in srgb,var(--c) 70%,#fff),var(--c) 40%,color-mix(in srgb,var(--c) 50%,#000));box-shadow:inset 6px 0 0 rgba(244,223,166,.18)}
+.cdl{flex:0 0 32px;height:46%;display:flex;flex-direction:column;align-items:center}
+.wx{display:block;width:15px;flex:1;background:linear-gradient(90deg,#cdbd9c,#f6eedd 40%,#c8b693);border-radius:2px 2px 0 0}
+.hd{display:block;width:32px;height:8px;border-radius:2px;background:linear-gradient(var(--gilthi),#8a6a2e)}
+.ledger{padding-top:44px;scroll-margin-top:60px}
+.card{padding:clamp(20px,3.4vw,40px);border:1px solid color-mix(in srgb,var(--gilt) 45%,transparent);outline:1px solid color-mix(in srgb,var(--gilt) 25%,transparent);outline-offset:-8px;border-radius:4px;background:linear-gradient(#211813,#140e0a);box-shadow:0 24px 50px rgba(0,0,0,.5)}
+.card h2{margin:0;font:600 clamp(30px,3.4vw,40px)/1.05 "Cormorant Garamond",serif;color:var(--gilthi)}
+.card>p{margin:6px 0 18px;color:var(--soft)}
+#ledger{list-style:none;margin:0;padding:0}
+#ledger li{display:grid;grid-template-columns:6.2em minmax(0,1fr) auto;gap:4px 14px;align-items:baseline;padding:11px 0;border-bottom:1px solid rgba(214,176,106,.2)}
+.dt{color:var(--gilt);white-space:nowrap}
+.lt small{display:block;font-size:15px;color:var(--soft)}
+.ls{font-style:italic;color:var(--soft);white-space:nowrap}
+#ledger .ready .ls{color:var(--gilthi)}
+#ledger button{padding:0;border:0;background:none;color:var(--ink);font-weight:500;font-size:18px;text-align:start;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(214,176,106,.5);text-underline-offset:4px}
+#ledger .ready button{color:var(--gilthi)}
+#ledger em{color:var(--soft)}
+.pfoot{margin:22px 0 0;color:var(--soft);font-size:15px;text-align:center}
+
+/* the opened book */
+.book{width:min(980px,calc(100vw - 24px));max-width:none;max-height:calc(100svh - 24px);padding:0;border:0;background:transparent;color:var(--pink);overflow:visible}
+.book::backdrop{background:rgba(6,4,2,.84)}
+.book[open] .tome{animation:rise .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.97)}}
+.tome{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);max-height:calc(100svh - 24px);overflow:auto;border-radius:6px;background:var(--parch);box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 140px rgba(255,140,60,.2)}
+.cov{padding:clamp(18px,3vw,34px);color:var(--gilthi);background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 5px),linear-gradient(135deg,color-mix(in srgb,var(--c) 80%,#fff),var(--c) 35%,color-mix(in srgb,var(--c) 55%,#000))}
+.frame{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:30px 20px;text-align:center;border:2px solid var(--gilt);outline:1px solid color-mix(in srgb,var(--gilt) 70%,transparent);outline-offset:-9px}
+.nt{margin:0;font:italic 500 17px/1.2 "Cormorant Garamond",serif}
+.emb{width:92px;height:92px;fill:none;stroke:var(--gilt);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.emb .f{fill:var(--gilt);stroke:none}
+.emb .k{fill:var(--c);stroke:none}
+.cov h2{margin:0;font:600 clamp(30px,3.6vw,44px)/1.05 "Cormorant Garamond",serif;text-wrap:balance}
+.by{margin:0;font-size:18px}
+.kd{margin:0;font-style:italic;color:color-mix(in srgb,var(--gilthi) 80%,#fff)}
+.txt{padding:clamp(22px,3.6vw,46px) clamp(20px,3.6vw,46px) clamp(20px,3vw,36px);background:linear-gradient(90deg,rgba(90,55,20,.2),transparent 7%),var(--parch)}
+.txt p{margin:0 0 14px}
+.blurb{font-size:19px;line-height:1.55}
+.txt h3{margin:20px 0 6px;font:600 23px/1.2 "Cormorant Garamond",serif;color:#7a1622}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;padding:0;list-style:none}
+.tags li{padding:2px 12px;border:1px solid #b89a6a;border-radius:999px;font-size:15px;color:#4a2d1a}
+.pair{padding-top:14px;border-top:1px solid #d9c7a2}
+.pn{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:20px}
+.pn button{min-height:44px;padding:0 16px;border:1px solid #a8864c;border-radius:999px;background:transparent;color:#4a2d1a;cursor:pointer}
+.pn button:hover:not(:disabled){background:#ecdcb8}
+.pn button:disabled{opacity:.35;cursor:default}
+.x{position:absolute;top:-6px;right:-6px;z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid var(--gilt);background:#140e0a;color:var(--gilthi);font-size:26px;line-height:1;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));z-index:50;max-width:calc(100vw - 32px);padding:12px 20px;border:1px solid var(--gilt);border-radius:8px;background:#140e0a;color:var(--ink);text-align:center;opacity:0;transform:translate(-50%,16px);transition:opacity .3s,transform .3s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:900px){#ledger{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(6,auto);grid-auto-flow:column;column-gap:48px}}
+@media(max-width:1060px){.hint{display:none}}
+@media(max-width:760px){.shelf .stk,.shelf .cdl{display:none}.crown{padding-top:52px}.phead{grid-template-columns:minmax(0,1fr)}.bar.t .far{display:none}}
+@media(max-width:700px){.tome{grid-template-columns:minmax(0,1fr)}.frame{padding:22px 12px}.emb{width:64px;height:64px}.x{top:6px;right:6px}}
+@media(max-width:600px){h1{font-size:34px}.bar{font-size:12px;letter-spacing:.16em}.cd .far,.acts .far{display:none}.acts button{padding:0 8px}.edge{font-size:12px;letter-spacing:.14em;padding:0 10px}.plaque{padding:10px 16px}.shelf{height:214px;gap:4px}.bk{max-width:none}.au{display:none}.ti{margin:8px 0 calc(6% + 14px);font-size:14px}.rb{top:63%}.cue{bottom:calc(6% + 10px);font-size:13px;white-space:nowrap}.cap b{font-size:14px;letter-spacing:.14em}.ptop{letter-spacing:.14em}.ptop .far{display:none}.pl{padding:3px 4px}.pl b{font-size:18px}.seal{width:38px;height:38px;margin:-19px 0 0 -19px}.crown span{padding:2px 12px;letter-spacing:.16em}.ent span{display:none}.ent{flex-direction:column}#ledger li{grid-template-columns:4.6em minmax(0,1fr)}.ls{grid-column:2}.dt{font-size:15px}.pane .cap{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="it" aria-describedby="iv">
+  <div class="door l" aria-hidden="true"><svg viewBox="0 0 100 160" preserveAspectRatio="xMidYMid meet"><path d="M14 156V62Q14 22 50 6Q86 22 86 62V156Z"/><path d="M22 148V66Q22 32 50 17Q78 32 78 66V148Z"/><path d="M22 96H78M50 17V148"/><circle class="ring" cx="94" cy="98" r="5"/></svg></div>
+  <div class="door r" aria-hidden="true"><svg viewBox="0 0 100 160" preserveAspectRatio="xMidYMid meet"><path d="M14 156V62Q14 22 50 6Q86 22 86 62V156Z"/><path d="M22 148V66Q22 32 50 17Q78 32 78 66V148Z"/><path d="M22 96H78M50 17V148"/><circle class="ring" cx="6" cy="98" r="5"/></svg></div>
+  <div class="seam" aria-hidden="true"></div>
+  <div class="stage" id="stage">
+    <i class="fl rv" aria-hidden="true"></i>
+    <p class="kick rv">Advent · MMXXVI</p>
+    <h2 class="itl" id="it" aria-label="Biblioteca de iarnă"></h2>
+    <p class="isub rv">douăsprezece nopți, douăsprezece cărți pecetluite</p>
+    <div class="inv" id="iv">
+      <p class="rv">Zăpada a închis drumurile, iar focul arde deja în șemineu.</p>
+      <p class="rv">Pe raft, douăsprezece volume așteaptă sub panglică și ceară roșie: câte unul pentru fiecare noapte până la Crăciun.</p>
+      <p class="rv">Intră și lasă frigul afară. În seara asta, biblioteca e a ta.</p>
+    </div>
+    <div class="ent rv"><button id="inFire">Intră la lumina focului</button><span aria-hidden="true"></span><button id="inQuiet">Intră în liniște</button></div>
+    <p class="fine rv">La lumina focului, șemineul trosnește cât citești. Biblioteca ține minte ce peceți ai rupt, doar în acest browser și nicăieri altundeva.</p>
+  </div>
+</div>
+
+<canvas class="view" id="view" tabindex="0" aria-label="Biblioteca noaptea. Trage, glisează sau folosește săgețile ca să privești în jur."></canvas>
+<div class="flat" id="flat" hidden></div>
+<p class="load" id="load" aria-live="polite">Se aprind lumânările…</p>
+<div class="spots" id="spots"></div>
+<div class="bar t"><span><span class="far">Castelul<span class="sep">/</span></span><b>Biblioteca de iarnă</b></span><span id="barR">Advent · MMXXVI</span></div>
+<p class="prev" id="prev"></p>
+<div class="bar b">
+  <span class="cd" id="cd"><b id="cdn">17</b> <span id="cdu">nopți</span><span class="far"> până la Crăciun<span class="sep">·</span><span id="cdc"></span></span></span>
+  <span class="hint" id="hint">Trage ca să privești în jur · urmează runele aprinse</span>
+  <span class="acts"><button id="goShelf">Raftul</button><button class="snd" id="snd" aria-pressed="false"><svg viewBox="0 0 20 24" aria-hidden="true"><path d="M10 0c1 5 8 8 8 15a8 8 0 0 1-16 0c0-4 3-6 4-9 1 3 2 4 4 4-2-4-1-8 0-10z"/></svg><span>Focul</span></button></span>
+</div>
+<div class="cap" id="cap" aria-hidden="true"><b></b><span></span></div>
+
+<dialog class="pane" id="pane" aria-labelledby="sh">
+  <div class="pscroll" id="pscroll">
+    <div class="pin">
+      <div class="ptop"><button id="back">‹ Înapoi<span class="far"> în bibliotecă</span></button><span id="ptopR">Advent · MMXXVI</span></div>
+      <header class="phead" id="phead">
+        <div>
+          <h1 id="sh">Douăsprezece nopți în biblioteca castelului</h1>
+          <p class="lede">Douăsprezece volume așteaptă pe raft, legate cu panglică și pecetluite cu ceară roșie. Din 12 decembrie se rupe câte o pecete în fiecare noapte: mai ales fantasy, cu un strop de iubire, toate de citit lângă foc.</p>
+          <p id="status"></p>
+        </div>
+        <div class="plaque"><span class="n" id="nights">17</span><span class="u" id="unit">nopți până la Crăciun</span><span class="clk" id="clock"></span></div>
+      </header>
+      <section class="case" aria-label="Raftul de Advent: douăsprezece volume, câte unul pentru fiecare noapte, între 12 și 23 decembrie">
+        <div class="crown"><svg class="ros" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13.5"/><path d="M15 15m-4.6-4.6a4.6 4.6 0 0 1 9.2 0a4.6 4.6 0 0 1 0 9.2a4.6 4.6 0 0 1-9.2 0a4.6 4.6 0 0 1 0-9.2z"/><circle cx="15" cy="15" r="1.6" fill="currentColor"/></svg><span>Biblioteca de iarnă</span></div>
+        <div id="shelves"></div>
+        <div class="plinth"></div>
+      </section>
+      <section class="ledger" id="ledgerS" aria-labelledby="lh">
+        <div class="card">
+          <h2 id="lh">Registrul bibliotecii</h2>
+          <p>Fiecare volum de pe raft și noaptea în care i se rupe pecetea. Cărțile descoperite se pot redeschide de aici.</p>
+          <ol id="ledger"></ol>
+        </div>
+      </section>
+      <p class="pfoot">Biblioteca de iarnă, douăsprezece volume pentru Crăciunul din 2026. Pecețile se rup la miezul nopții, după ceasul tău.</p>
+    </div>
+  </div>
+  <div class="cap" id="bcap" aria-hidden="true"><b></b><span></span></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</dialog>
+
+<dialog class="book" id="dlg" aria-labelledby="mt">
+  <button class="x" id="x" aria-label="Închide cartea">×</button>
+  <article class="tome">
+    <div class="cov"><div class="frame">
+      <p class="nt" id="mn"></p>
+      <svg class="emb" id="me" viewBox="0 0 100 100" aria-hidden="true"></svg>
+      <h2 id="mt"></h2>
+      <p class="by" id="mb"></p>
+      <p class="kd" id="mk"></p>
+    </div></div>
+    <div class="txt">
+      <p class="blurb" id="mbl"></p>
+      <h3>De ce își are locul lângă foc</h3>
+      <p id="mf"></p>
+      <ul class="tags" id="mtg"></ul>
+      <p class="pair"><b>De savurat alături:</b> <span id="mp"></span></p>
+      <nav class="pn" aria-label="Alte nopți descoperite"><button id="pv">‹ Noaptea dinainte</button><button id="nx">Noaptea următoare ›</button></nav>
+    </div>
+  </article>
+</dialog>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="fleur" viewBox="0 0 24 24"><path d="M12 1.5c2.2 2.6 3.4 5 3.4 7.6 0 2.3-1.2 4.4-3.4 6.6-2.2-2.2-3.4-4.3-3.4-6.6 0-2.6 1.2-5 3.4-7.6zM2.6 8.2c3.6-.4 6.4 1.6 7.6 5.6l-1.1 1.6c-1.4-1.5-3.6-1.6-5 0-1.8-2.2-2.3-4.6-1.5-7.2zM21.4 8.2c-3.6-.4-6.4 1.6-7.6 5.6l1.1 1.6c1.4-1.5 3.6-1.6 5 0 1.8-2.2 2.3-4.6 1.5-7.2zM6.5 16.2h11v2.2h-11zM10.8 18.4h2.4V23h-2.4z"/></symbol></defs></svg>
+
+<script>
+{
+const Y=2026,XM=new Date(Y,11,25),DAY=864e5,D=Math.PI/180;
+// d: night · t: title · s: spine title · n: spine name · c: leather colour · h/w: spine height and width · e: cover emblem
+const BOOKS=[
+{d:12,t:"The Bear and the Nightingale",s:"The Bear & the Nightingale",n:"Arden",a:"Katherine Arden",y:2017,k:"Fantasy folcloric de iarnă",c:"#2f4a3a",h:92,w:1.1,e:"tree",
+b:"La marginea pădurilor sălbatice ale Rusiei, Vasia crește lăsând pâine pentru duhurile casei, pe care evlavioasa ei mamă vitregă le numește diavoli. Când vechile datini sunt interzise și iernile aduc foametea, doar ea se mai poate tocmi cu regele gerului care vine călare din zăpadă.",
+f:"Potrivită pentru prima noapte: se citește ca un basm spus de pe cuptorul cald, în timp ce afară urlă viscolul.",m:["înzăpezit","folclor","iubire mocnită"],p:"Ceai negru din samovar, cu o linguriță de dulceață de cireșe"},
+{d:13,t:"Sorcery of Thorns",s:"Sorcery of Thorns",n:"Rogerson",a:"Margaret Rogerson",y:2019,k:"Fantasy gotic printre biblioteci",c:"#5a1724",h:86,w:.95,e:"book",
+b:"Elisabeth a crescut într-una dintre Marile Biblioteci, unde grimoarele șoptesc, își zornăie lanțurile și se prefac în monștri când sunt provocate. Învinuită pentru o crimă cumplită, trebuie să se încreadă tocmai în cei de care a fost învățată să se teamă: un vrăjitor și demonul care îl slujește.",
+f:"O scrisoare de dragoste pentru biblioteci, cu un vrăjitor cu limba ascuțită și o eroină care luptă cu sabia și cu o listă de lecturi.",m:["biblioteci","replici tăioase","gotic"],p:"Ciocolată caldă cu mirodenii și un vârf de chili"},
+{d:14,t:"Howl’s Moving Castle",s:"Howl’s Moving Castle",n:"Wynne Jones",a:"Diana Wynne Jones",y:1986,k:"Fantasy clasic și tihnit",c:"#2b4560",h:95,w:1,e:"flame",
+b:"Sophie Hatter e prefăcută într-o bătrână de Vrăjitoarea Pustiului și, cu vorba ei, își face loc în castelul umblător al lui Howl, un vrăjitor vanitos și teatral. Face un târg cu demonul de foc care pune castelul în mișcare, freacă podelele și, încet-încet, pune toată casa la punct.",
+f:"Inima poveștii e un demon de foc care arde în vatră, așa că aproape cere să fie citită lângă un foc adevărat.",m:["tihnit","plin de haz","familie aleasă"],p:"Ceai tare și ouă cu slănină prăjite pe foc, târziu în noapte"},
+{d:15,t:"Spinning Silver",s:"Spinning Silver",n:"Novik",a:"Naomi Novik",y:2018,k:"Fantasy de basm",c:"#55606e",h:89,w:1.15,e:"snow",
+b:"Miryem, fiica unui cămătar, se laudă că poate preface argintul în aur, iar lauda ei ajunge la urechile regelui Staryk, stăpânul neamului rece care coboară călare din iarnă. Povestea ei se împletește cu a unei fete de la țară și cu a fiicei unui duce, iar cele trei se tocmesc, fiecare în felul ei, ca să scape dintr-o iarnă fără sfârșit.",
+f:"O repovestire a lui Rumpelstiltskin, rece și strălucitoare ca zăpada proaspătă, cu o iubire pentru un rege al gerului care se dezgheață foarte încet.",m:["ger","eroine istețe","basm"],p:"Cidru fierbinte cu un baton de scorțișoară"},
+{d:16,t:"The Ten Thousand Doors of January",s:"Ten Thousand Doors",n:"Harrow",a:"Alix E. Harrow",y:2019,k:"Fantasy cu portaluri",c:"#7a4a22",h:90,w:1,e:"door",
+b:"La începutul anilor 1900, January Scaller trăiește ca protejata unui colecționar bogat, într-un conac ticsit de curiozități. Apoi găsește o carte despre Uși, praguri spre alte lumi, și începe să-și dea seama că povestea cărții e împletită cu a ei.",
+f:"Într-o noapte în care deschizi și tu uși, un roman despre deschiderea lor e alegerea firească.",m:["portaluri","liric","poveste de dragoste"],p:"Earl Grey cu miere"},
+{d:17,t:"A Discovery of Witches",s:"A Discovery of Witches",n:"Harkness",a:"Deborah Harkness",y:2011,k:"Vrăjitoare, vampiri și biblioteci vechi",c:"#4a1a2c",h:97,w:1.2,e:"castle",
+b:"Diana Bishop, istoric și vrăjitoare care s-a lepădat de magie, cere un manuscris fermecat la Biblioteca Bodleiană din Oxford și trezește toate făpturile din oraș. Matthew Clairmont, un vampir vechi de secole, devine foarte interesat de ea, iar firul poveștii duce la castelul familiei lui din Franța.",
+f:"Cea mai romantică poveste de pe raft, toată numai lumină de lumânări: iubire interzisă, un castel în Franța și vin foarte vechi.",m:["castel","iubire interzisă","dark academia"],p:"Un pahar de vin roșu vechi, decantat"},
+{d:18,t:"Emily Wilde’s Encyclopaedia of Faeries",s:"Emily Wilde",n:"Fawcett",a:"Heather Fawcett",y:2023,k:"Fantasy academic și tihnit",c:"#4f6b5a",h:84,w:.95,e:"moon",
+b:"Emily Wilde, profesoară la Cambridge, pleacă într-un sat nordic izolat și înzăpezit ca să studieze făpturile ascunse ale locului pentru enciclopedia la care lucrează. Colegul ei, fermecătorul și exasperantul Wendell Bambleby, apare neinvitat și are și el secretele lui.",
+f:"Scrisă ca jurnalul de teren al lui Emily, e povestea de dragoste livrescă de iarnă pentru o noapte cu pături și ninsoare.",m:["înzăpezit","din rivali, îndrăgostiți","tihnit"],p:"Cafea cu frișcă și o chiflă cu cardamom"},
+{d:19,t:"The Shadow of the Wind",s:"The Shadow of the Wind",n:"Ruiz Zafón",a:"Carlos Ruiz Zafón",y:2001,k:"Mister literar gotic",c:"#3b2f2a",h:93,w:1.05,e:"quill",
+b:"În Barcelona de după război, fiul unui librar e dus în tainicul Cimitir al Cărților Uitate și i se îngăduie să adopte un singur volum. Autorul lui a dispărut, iar cineva arde de ani de zile fiecare exemplar al romanelor sale.",
+f:"Singura carte de pe raft care nu e chiar fantasy, deși labirintul ei de cărți uitate pare magie curată.",m:["gotic","mister","livresc"],p:"Café con leche sau un coniac mic"},
+{d:20,t:"The Invisible Life of Addie LaRue",s:"Addie LaRue",n:"Schwab",a:"V. E. Schwab",y:2020,k:"Fantasy romantic",c:"#2d2a4a",h:88,w:1,e:"star",
+b:"În Franța anului 1714, Addie face un târg disperat cu un zeu al întunericului: o viață trăită în libertate, cât de lungă își dorește. Prețul e că toți cei pe care îi întâlnește o uită. Trei sute de ani mai târziu, într-o librărie din New York, cineva își amintește numele ei.",
+f:"Melancolică, romantică și plină de ceruri înstelate: o carte pentru când focul se stinge încet și încă nu-ți vine să te culci.",m:["dulce-amar","Franța","iubire peste secole"],p:"Vin fiert cu coajă de portocală"},
+{d:21,t:"The Starless Sea",s:"The Starless Sea",n:"Morgenstern",a:"Erin Morgenstern",y:2019,k:"Fantasy labirintic",c:"#1c3b4a",h:95,w:1.1,e:"key",
+b:"Zachary Ezra Rawlins, student la master, găsește în biblioteca universității o carte fără etichetă și, în ea, o scenă din propria copilărie. Indiciile ei îl duc printr-o ușă spre un port subteran uriaș, plin de povești, chei și societăți secrete, pe țărmul unei mări fără stele.",
+f:"Ca o plimbare la miezul nopții printr-o bibliotecă luminată de lumânări, în care fiecare încăpere se deschide spre altă poveste.",m:["ca în vis","biblioteci","cutie cu enigme"],p:"Lapte cald cu vanilie și miere"},
+{d:22,t:"Jonathan Strange & Mr Norrell",s:"Strange & Norrell",n:"Clarke",a:"Susanna Clarke",y:2004,k:"Fantasy istoric",c:"#4a5228",h:98,w:1.25,e:"crown",
+b:"În Anglia epocii Regenței, magia e ceva despre care domnii doar scriu, până când retrasul domn Norrell dovedește că încă se mai poate face. Își ia un discipol strălucit, pe Jonathan Strange, iar parteneriatul lor se acrește în rivalitate, în timp ce o magie mai veche și mai stranie se trezește dincolo de gardurile vii.",
+f:"Cărămida cea mare pentru cele mai lungi nopți, cu note de subsol, baluri și drumuri spre Țara Zânelor.",m:["Regență","note de subsol","neliniștitor"],p:"Un pahar de Madeira și o felie de cozonac"},
+{d:23,t:"Beauty",s:"Beauty",n:"McKinley",a:"Robin McKinley",y:1978,k:"Basm romantic",c:"#7a1f2b",h:85,w:.9,e:"rose",
+b:"Frumoasa și Bestia, spusă de o eroină îndrăgostită de cărți, care ar prefera să citească decât să fie frumoasă. Când tatăl ei pierde totul, ea pleacă în locul lui spre un castel fermecat din adâncul pădurii și găsește o Bestie a cărei bibliotecă adăpostește cărți care încă nu au fost scrise.",
+f:"Ultima noapte îi aparține primei mari iubiri dintr-o bibliotecă de castel: un castel, un trandafir, o Bestie și foc în fiecare șemineu.",m:["Frumoasa și Bestia","biblioteci","tandru"],p:"Ciocolată caldă cu frișcă și ultima bucată de turtă dulce"}
+];
+const arm='M50 50V12M50 22l-7-7M50 22l7-7M50 33l-9-7M50 33l9-7';
+const EMB={
+tree:'<path class="f" d="M50 6 68 34H59L76 58H64L84 84H16L36 58H24L41 34H32Z"/><path class="f" d="M45 84h10v10H45z"/>',
+book:'<path d="M26 16h44a6 6 0 0 1 6 6v62H32a6 6 0 0 1-6-6z"/><path d="M32 84a6 6 0 0 1 0-12h44"/><path d="M76 38h8v18h-8"/><circle class="f" cx="51" cy="42" r="7"/><path d="M38 26h26"/>',
+flame:'<path class="f" d="M50 8c4 16 22 26 22 46 0 14-10 26-22 26S28 68 28 56c0-10 6-16 10-22 2 8 6 12 10 12-4-12 0-26 2-38z"/><path class="k" d="M50 58c4 6 8 10 8 16a8 8 0 0 1-16 0c0-6 4-10 8-16z"/>',
+snow:[0,60,120,180,240,300].map(r=>`<path transform="rotate(${r} 50 50)" d="${arm}"/>`).join('')+'<circle class="f" cx="50" cy="50" r="5"/>',
+door:'<path d="M28 90V44a22 22 0 0 1 44 0v46z"/><path d="M36 90V46a14 14 0 0 1 28 0v44"/><circle class="f" cx="57" cy="66" r="3.5"/><path d="M18 90h64"/>',
+castle:'<path class="f" d="M14 40 23 14l9 26zM68 40l9-26 9 26zM28 48 50 26l22 22z"/><path d="M17 40h12v46H17zM71 40h12v46H71zM29 48h42v38H29z"/><path d="M44 86V72a6 6 0 0 1 12 0v14M12 86h76"/>',
+moon:'<path class="f" d="M62 14A36 36 0 1 0 86 70 28 28 0 1 1 62 14z"/><path class="f" d="M76 30l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
+quill:'<path class="f" d="M82 10C80 40 60 62 32 68 40 44 58 24 82 10z"/><path d="M76 18 28 74l-6 14M18 90h36"/>',
+star:'<path class="f" d="M50 14l9 24 26 2-20 16 7 26-22-15-22 15 7-26-20-16 26-2z"/><g class="f"><circle cx="16" cy="18" r="2.6"/><circle cx="84" cy="16" r="2.2"/><circle cx="12" cy="56" r="2"/><circle cx="88" cy="58" r="2.4"/><circle cx="26" cy="88" r="2"/><circle cx="74" cy="90" r="2.2"/></g>',
+key:'<circle cx="30" cy="30" r="15"/><circle cx="30" cy="30" r="5"/><path d="M41 41l42 42M62 62l9-9M72 72l9-9"/>',
+crown:'<path class="f" d="M18 72 12 34l20 16 18-28 18 28 20-16-6 38z"/><path d="M18 82h64"/><g class="f"><circle cx="12" cy="31" r="4"/><circle cx="50" cy="19" r="4"/><circle cx="88" cy="31" r="4"/></g>',
+rose:'<path d="M50 54c-12 0-18-9-18-18 0-10 8-16 18-16s18 6 18 16c0 9-6 18-18 18z"/><path d="M42 36c2-7 15-8 16 0 1 6-8 10-12 5"/><path d="M50 54v38"/><path class="f" d="M50 76c-8-8-18-6-21 0 7 4 15 4 21 0zM50 68c8-8 18-6 21 0-7 4-15 4-21 0z"/>'
+};
+const B=Object.fromEntries(BOOKS.map(b=>[b.d,b]));
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const dt=d=>new Date(Y,11,d);
+const mid=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate());
+const long=d=>dt(d).toLocaleDateString('ro-RO',{weekday:'long',day:'numeric',month:'long'});
+const short=d=>dt(d).toLocaleDateString('ro-RO',{weekday:'short',day:'numeric',month:'short'});
+const up=s=>s.charAt(0).toUpperCase()+s.slice(1);
+// Romanian plurals: 1 noapte, 2 to 19 nopți, 20 and over "de nopți"
+const pl=(n,one,many)=>n===1?`1 ${one}`:`${n} ${n%100>=20||(n>0&&n%100===0)?'de ':''}${many}`;
+const nights=n=>n===1?'o noapte':pl(n,'noapte','nopți');
+const noun=n=>pl(n,'noapte','nopți').replace(/^\d+ /,'');
+const unitN=n=>noun(n)+' până la Crăciun';
+const ROM=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+const KEY='chateau-shelf-2026';
+let saved=new Set();
+try{saved=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
+const temp=new Set();
+let mode={all:false,sim:0};
+const trial=()=>mode.all||!!mode.sim;
+const seen=()=>trial()?temp:saved;
+const keep=d=>{seen().add(d);if(!trial())try{localStorage.setItem(KEY,JSON.stringify([...saved]))}catch(e){}};
+const now=()=>mode.sim?new Date(Y,11,mode.sim,19,30):new Date();
+const wait=d=>Math.round((dt(d)-mid(now()))/DAY);
+const st=d=>(!mode.all&&now()<dt(d))?'sealed':seen().has(d)?'open':'ready';
+
+function readHash(){
+  const h=location.hash.slice(1),m=/^night-(\d{1,2})$/.exec(h);
+  mode={all:h==='librarian',sim:m?Math.min(31,Math.max(1,+m[1])):0};
+  temp.clear();
+  document.body.classList.toggle('preview',trial());
+  $('#prev').textContent=mode.all?'Previzualizare cu cheile bibliotecii: toate pecețile sunt ridicate și nu se salvează nimic. Scoate #librarian din adresă ca să revii la calendarul adevărat.':mode.sim?`Previzualizare: biblioteca în seara de ${long(mode.sim)}. Nu se salvează nimic.`:'';
+}
+function stack(cs){return `<span class="stk" aria-hidden="true">${cs.map((c,i)=>`<i style="--c:${c};width:${[86,100,78,94][i]}%"></i>`).join('')}</span>`}
+const DEC={s1:stack(['#4a1a2c','#24414f','#6b4a22']),s2:stack(['#2f3b24','#5a1724','#3d2e5c','#7a5a2a']),c:'<span class="cdl" aria-hidden="true"><i class="fl"></i><i class="wx"></i><i class="hd"></i></span>'};
+const LAY=[[12,13,14,15,'s1'],['c',16,17,18,19],[20,21,22,23,'s2']];
+function spine(b){
+  const s=st(b.d);
+  const lab=s==='sealed'?`${up(long(b.d))}: pecetluit încă ${nights(wait(b.d))}`:s==='ready'?`${up(long(b.d))}: pecetea se poate rupe`:`${up(long(b.d))}: ${b.t}, de ${b.a}`;
+  return `<button class="bk ${s}" data-d="${b.d}" style="--c:${b.c};--h:${b.h}%;--w:${b.w}" aria-label="${esc(lab)}"><i class="bd t"></i><i class="bd b"></i><span class="pl"><b>${b.d}</b>dec</span><span class="ti">${esc(b.s)}</span><span class="au">${esc(b.n)}</span><span class="rb"><span class="seal"><svg viewBox="0 0 24 24"><use href="#fleur"/></svg></span></span><span class="cue">Deschide-mă</span></button>`;
+}
+function status(){
+  if(mode.all)return 'Toate pecețile sunt ridicate pentru previzualizare. Ia orice volum de pe raft.';
+  const n=now(),t=mid(n);
+  if(t<dt(12)){const w=wait(12);return `Prima pecete se rupe ${long(12)}, ${w===1?'mâine':'peste '+nights(w)}.`}
+  if(t>=XM)return 'Crăciun fericit! Toate volumele de pe raft sunt ale tale.';
+  const d=n.getDate();
+  if(d===24)return 'Toate pecețile sunt rupte. Mai e o singură noapte până la Crăciun.';
+  if(!seen().has(d))return `Pecetea din seara asta e gata de rupt: volumul ${d-11} din 12 te așteaptă pe raft.`;
+  return d===23?'Ultimul volum e descoperit. Mâine e Ajunul Crăciunului.':`Volumul din seara asta e descoperit. Următoarea pecete se rupe mâine, ${long(d+1)}.`;
+}
+function render(){
+  $('#shelves').innerHTML=LAY.map(r=>`<div class="shelf">${r.map(x=>B[x]?spine(B[x]):DEC[x]).join('')}</div>`).join('');
+  $('#ledger').innerHTML=BOOKS.map(b=>{
+    const s=st(b.d),w=wait(b.d);
+    const body=s==='open'?`<button data-d="${b.d}">${esc(b.t)}</button><small>${esc(b.a)} · ${esc(b.k)}</small>`:s==='ready'?`<button data-d="${b.d}">Rupe pecetea</button><small>Un volum te așteaptă pe raft</small>`:`<em>Volum pecetluit</em><small>${esc(b.k)}</small>`;
+    const tag=s==='open'?'Descoperit':s==='ready'?'Gata de deschis':w===1?'Se deschide mâine':`Peste ${nights(w)}`;
+    return `<li class="${s}"><span class="dt">${up(short(b.d))}</span><span class="lt">${body}</span><span class="ls">${tag}</span></li>`;
+  }).join('');
+  $('#status').textContent=status();
+  const n=now(),d=n.getDate(),dec=n.getMonth()===11&&n.getFullYear()===Y;
+  const where=mode.all?'Cheile bibliotecii':mid(n)>=XM?'Crăciun fericit':dec&&d>=12&&d<=23?`Noaptea ${ROM[d-11]} din XII`:dec&&d===24?'Ajunul Crăciunului':'Advent · MMXXVI';
+  $('#barR').textContent=where;$('#ptopR').textContent=where;
+  tick();
+}
+let dayKey='';
+function tick(){
+  const n=now(),t=mid(n),k=t.toDateString();
+  if(dayKey&&k!==dayKey){dayKey=k;render();return}
+  dayKey=k;
+  if(t>=XM){$('#nights').textContent='Crăciun';$('#unit').textContent='Tot raftul e deschis';$('#clock').textContent='Crăciun fericit';$('#cdn').textContent='Crăciun';$('#cdu').textContent='fericit';$('#cd').classList.add('xm');$('#cdc').textContent='';return}
+  const left=Math.round((XM-t)/DAY),u=unitN(left);
+  $('#nights').textContent=left;$('#unit').textContent=u;$('#cdn').textContent=left;$('#cdu').textContent=noun(left);$('#cd').classList.remove('xm');
+  let s=Math.max(0,Math.floor((XM-n)/1000));
+  const Dd=Math.floor(s/86400);s%=86400;const H=Math.floor(s/3600);s%=3600;const M=Math.floor(s/60);s%=60;
+  const p=v=>String(v).padStart(2,'0'),c=`${pl(Dd,'zi','zile')} · ${p(H)}:${p(M)}:${p(s)}`;
+  $('#clock').textContent=c;$('#cdc').textContent=c;
+}
+
+/* captions: one over the room for the runes, one over the shelf for the books */
+function capSet(el,b,s){el.querySelector('b').textContent=b;el.querySelector('span').textContent=s;el.classList.add('on')}
+const cap=$('#cap'),bcap=$('#bcap');
+let capT=0;
+function sceneCap(b,s,ms){clearTimeout(capT);capSet(cap,b,s);if(ms)capT=setTimeout(()=>cap.classList.remove('on'),ms)}
+function sceneCapOff(){clearTimeout(capT);cap.classList.remove('on')}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');capOff();clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3400)}
+function capOn(d){
+  if($('#toast').classList.contains('on')||dlg.open)return;
+  const b=B[d],s=st(d);
+  capSet(bcap,`Noaptea ${ROM[d-11]} · ${long(d)}`,s==='sealed'?`Pecetluit încă ${nights(wait(d))} · ${b.k}`:s==='ready'?'Ceara e încă caldă. Rupe pecetea în seara asta.':`${b.t}, ${b.a}`);
+}
+function capOff(){bcap.classList.remove('on')}
+
+/* the opened book */
+const dlg=$('#dlg');
+function setNav(btn,d){btn.disabled=!d;btn.dataset.d=d||''}
+function show(d){
+  const b=B[d];keep(d);
+  dlg.style.setProperty('--c',b.c);
+  $('#mn').textContent=`Noaptea ${d-11} din 12 · ${long(d)}`;
+  $('#me').innerHTML=EMB[b.e];
+  $('#mt').textContent=b.t;$('#mb').textContent=`${b.a} · ${b.y}`;$('#mk').textContent=b.k;
+  $('#mbl').textContent=b.b;$('#mf').textContent=b.f;$('#mp').textContent=b.p;
+  $('#mtg').innerHTML=b.m.map(x=>`<li>${esc(x)}</li>`).join('');
+  const av=BOOKS.filter(x=>st(x.d)!=='sealed').map(x=>x.d);
+  setNav($('#pv'),av.filter(x=>x<d).pop());setNav($('#nx'),av.find(x=>x>d));
+  capOff();
+  if(!dlg.open)dlg.showModal();
+  $('.tome').scrollTop=0;
+  render();
+}
+function pick(d,el){
+  const s=st(d);
+  if(s==='sealed'){
+    const w=wait(d);
+    toast(`Ceara ține până ${long(d)}. Încă ${nights(w)} lângă foc.`);
+    if(el&&!RM){el.classList.remove('wig');void el.offsetWidth;el.classList.add('wig')}
+    return;
+  }
+  if(el&&!RM){el.classList.add('pull');setTimeout(()=>show(d),s==='ready'?650:280)}else show(d);
+}
+$('#shelves').addEventListener('click',e=>{const el=e.target.closest('.bk');if(el)pick(+el.dataset.d,el)});
+$('#shelves').addEventListener('pointerover',e=>{const el=e.target.closest('.bk');if(el&&e.pointerType==='mouse')capOn(+el.dataset.d)});
+$('#shelves').addEventListener('pointerout',e=>{const el=e.target.closest('.bk');if(el&&!el.contains(e.relatedTarget))capOff()});
+$('#shelves').addEventListener('focusin',e=>{const el=e.target.closest('.bk');if(el&&el.matches(':focus-visible'))capOn(+el.dataset.d)});
+$('#shelves').addEventListener('focusout',capOff);
+$('#ledger').addEventListener('click',e=>{const el=e.target.closest('button[data-d]');if(el){const d=+el.dataset.d;pick(d,$(`.bk[data-d="${d}"]`))}});
+$('#pv').addEventListener('click',e=>{const d=+e.currentTarget.dataset.d;if(d)show(d)});
+$('#nx').addEventListener('click',e=>{const d=+e.currentTarget.dataset.d;if(d)show(d)});
+$('#x').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')$('#pv').click();if(e.key==='ArrowRight')$('#nx').click()});
+
+/* the shelf and ledger open over the room */
+const pane=$('#pane');
+let paused=false;
+function openPane(where){
+  sceneCapOff();
+  if(!pane.open){pane.showModal();paused=true;document.body.classList.add('paneled')}
+  const tgt=where==='ledger'?$('#ledgerS'):$('#phead');
+  requestAnimationFrame(()=>{$('#pscroll').scrollTop=where==='ledger'?tgt.offsetTop-56:0});
+  $('#back').focus({preventScroll:true});
+}
+pane.addEventListener('close',()=>{paused=false;dirty=true;capOff();document.body.classList.remove('paneled');cv.focus({preventScroll:true})});
+$('#back').addEventListener('click',()=>pane.close());
+$('#goShelf').addEventListener('click',()=>openPane());
+
+/* the fire: a real stone-fireplace recording ("Crackeling Fireplace" by courter, freesound.org/s/447818, CC0),
+   92 seconds of it folded into a seamless loop. If it cannot load or decode, a fire made in the browser
+   (brown-noise rumble plus random pops) takes its place. */
+const FIRE='fire-loop.m4a';
+let ac=null,master=null,pops=[],popT=0,on=false,synth=false,level=1;
+function buf(sec,fill){const b=ac.createBuffer(1,ac.sampleRate*sec|0,ac.sampleRate);fill(b.getChannelData(0));return b}
+// fold the last xf seconds over the first with an equal-power crossfade, so the loop point can't be heard
+function seamless(b,xf){
+  const sr=b.sampleRate,trim=Math.round(.05*sr),X=Math.round(xf*sr),N=b.length-2*trim-X;
+  const o=ac.createBuffer(b.numberOfChannels,N,sr);
+  for(let c=0;c<b.numberOfChannels;c++){
+    const s=b.getChannelData(c).subarray(trim),d=o.getChannelData(c);
+    d.set(s.subarray(0,N));
+    for(let i=0;i<X;i++){const t=i/X*Math.PI/2;d[i]=s[i]*Math.sin(t)+s[N+i]*Math.cos(t)}
+  }
+  return o;
+}
+function startRecording(){
+  fetch(FIRE).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()})
+    .then(d=>new Promise((res,rej)=>ac.decodeAudioData(d,res,rej)))
+    .then(b=>{
+      const s=ac.createBufferSource(),fade=ac.createGain();
+      s.buffer=seamless(b,2.5);s.loop=true;
+      fade.gain.setValueAtTime(0,ac.currentTime);fade.gain.linearRampToValueAtTime(1,ac.currentTime+1.5);
+      s.connect(fade).connect(master);s.start(0,Math.random()*s.buffer.duration);
+    })
+    .catch(startSynth);
+}
+function startSynth(){
+  if(synth)return;synth=true;level=.55;
+  let l=0;
+  const rum=buf(4,d=>{for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.2}});
+  const src=ac.createBufferSource(),lp=ac.createBiquadFilter();src.buffer=rum;src.loop=true;lp.type='lowpass';lp.frequency.value=480;src.connect(lp).connect(master);src.start();
+  pops=Array.from({length:8},()=>{const k=.06+Math.random()*.2;return buf(.05,d=>{for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(d.length*k))})});
+  if(on){master.gain.setTargetAtTime(level,ac.currentTime,.4);crackle()}
+}
+function crackle(){
+  if(!on||!synth)return;
+  const n=1+(Math.random()*3|0);
+  for(let k=0;k<n;k++){const src=ac.createBufferSource(),hp=ac.createBiquadFilter(),g=ac.createGain();src.buffer=pops[Math.random()*pops.length|0];hp.type='highpass';hp.frequency.value=900+Math.random()*2600;g.gain.value=.06+Math.random()*.32;src.connect(hp).connect(g).connect(master);src.start(ac.currentTime+k*(.01+Math.random()*.05))}
+  popT=setTimeout(crackle,50+Math.random()*Math.random()*800);
+}
+function soundOn(){
+  if(!ac){
+    ac=new(window.AudioContext||window.webkitAudioContext)();
+    master=ac.createGain();master.gain.value=0;master.connect(ac.destination);
+    startRecording();
+  }
+  ac.resume();master.gain.setTargetAtTime(level,ac.currentTime,.4);on=true;crackle();
+}
+function soundOff(){on=false;clearTimeout(popT);if(master)master.gain.setTargetAtTime(0,ac.currentTime,.25)}
+function setSound(want){
+  const b=$('#snd'),lbl=b.querySelector('span');
+  try{if(want)soundOn();else soundOff();b.setAttribute('aria-pressed',String(on));lbl.textContent=on?'Focul arde':'Focul'}
+  catch(e){on=false;lbl.textContent='Fără sunet';b.disabled=true}
+}
+$('#snd').addEventListener('click',()=>setSound(!on));
+
+/* the room: a 360-degree painting rendered in WebGL, gently alive */
+// the painting comes in three sizes: 8K (Real-ESRGAN 4x upscale) for large screens, 4K for everything else, the original 2K as a last resort
+const cv=$('#view');let PANO='library-360-4k.jpg';
+const VS='attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}';
+const FS=`precision highp float;varying vec2 v;uniform sampler2D T;uniform float Y,P,F,A,t,B,Z,SH;
+const float PI=3.14159265;
+const vec3 LW=vec3(.299,.587,.114);
+float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+#ifdef LOD
+vec2 gx,gy;
+vec3 tx(vec2 u){return texture2DGradEXT(T,vec2(u.x,clamp(u.y,0.,1.)),gx,gy).rgb;}
+#else
+vec3 tx(vec2 u){return texture2D(T,vec2(u.x,clamp(u.y,0.,1.))).rgb;}
+#endif
+float flake(vec2 u,float K,float sp,float r,float sd){
+  vec2 q=vec2(u.x*2.*K,(u.y-t*sp)*K);vec2 c=floor(q),f=fract(q);
+  float k=h(c+sd);if(k<.68)return 0.;
+  vec2 o=vec2(.2+.6*h(c+sd+3.1),.2+.6*h(c+sd+7.7));o.x+=sin(t*.8+k*30.)*.15;
+  return 1.-smoothstep(r*.3,r,length(f-o));
+}
+void main(){
+  vec3 d=normalize(vec3(v.x*F*A,v.y*F,-1.));
+  float cp=cos(P),sp=sin(P);d=vec3(d.x,d.y*cp-d.z*sp,d.y*sp+d.z*cp);
+  float cy=cos(Y),sy=sin(Y);d=vec3(d.x*cy-d.z*sy,d.y,d.x*sy+d.z*cy);
+  vec2 u=vec2(atan(d.x,-d.z)/(2.*PI)+.5,.5-asin(clamp(d.y,-1.,1.))/PI);
+#ifdef LOD
+  // explicit gradients for the mipmap level: behind the viewer u jumps from 1 back to 0, so use the derivative of
+  // whichever copy of u is continuous at this pixel (the texture repeats, so sampling itself is seamless)
+  float u2=fract(u.x+.5),ax=dFdx(u.x),bx=dFdx(u2),ay=dFdy(u.x),by=dFdy(u2);
+  gx=vec2(abs(ax)<abs(bx)?ax:bx,dFdx(u.y));gy=vec2(abs(ay)<abs(by)?ay:by,dFdy(u.y));
+#endif
+  // the arches: the window onto the sky and the city
+  float box=smoothstep(.355,.385,u.x)*(1.-smoothstep(.615,.645,u.x))*smoothstep(.16,.22,u.y)*(1.-smoothstep(.61,.67,u.y));
+  // sharpening and twinkle work at the scale of the original 2K painting, whatever size the texture is
+  vec2 e=1./vec2(2048.,1024.);
+  vec3 c=tx(u);
+  vec3 a1=tx(u+vec2(e.x,0.)),a2=tx(u-vec2(e.x,0.)),a3=tx(u+vec2(0.,e.y)),a4=tx(u-vec2(0.,e.y));
+  c+=(c-(a1+a2+a3+a4)*.25)*SH;
+  // only true points of light twinkle (brighter than all four neighbours) and only through the window:
+  // stars and city lights, never the edge of the railing or the lines on a page
+  float L=dot(c,LW),Ln=max(max(dot(a1,LW),dot(a2,LW)),max(dot(a3,LW),dot(a4,LW)));
+  float pt=clamp((L-Ln)*6.,0.,1.)*smoothstep(.25,.6,L)*box;
+  float r=h(floor(u*vec2(2048.,1024.)));
+  c*=1.+pt*(sin(t*(1.1+2.6*r)+r*6.283)*.5)*.8;
+  float warm=clamp((c.r-c.b)*1.8,0.,1.)*smoothstep(.4,.85,L);
+  float fl=n(u*vec2(90.,45.)+vec2(0.,-t*1.6))*.6+n(vec2(t*2.3,u.x*14.))*.4;
+  c*=1.+warm*(fl-.5)*.3;
+  float od=clamp((c.b-c.r)*9.+.45,0.,1.)*box*Z;
+  float sn=flake(u,64.,.013,.12,1.)*.85+flake(u,104.,.009,.11,9.)*.6+flake(u,160.,.006,.1,17.)*.4;
+  c=mix(c,vec3(.93,.96,1.),clamp(sn*od,0.,1.)*.7);
+  float vg=1.-.28*dot(v*vec2(.8,.95),v*vec2(.8,.95));
+  c*=vg*B;
+  // a whisper of dither against banding in the dark sky, far below what the eye reads as grain
+  c+=(h(gl_FragCoord.xy+fract(t*.37)*91.)-.5)*.005;
+  gl_FragColor=vec4(c,1.);
+}`;
+let gl=null,lod=false,U={},pano=null,texReady=false,dirty=true,base=70,zoom=0,entered=false;
+const cam={y:0,p:-.03,fv:86,b:.12},tg={y:0,p:-.03};
+const drift={x:0,y:0,tx:0,ty:0};
+function initGL(){
+  try{gl=cv.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false})||cv.getContext('experimental-webgl')}catch(e){gl=null}
+  if(!gl)return false;
+  try{
+    const sh=(ty,src)=>{const s=gl.createShader(ty);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
+    lod=!!gl.getExtension('OES_standard_derivatives')&&!!gl.getExtension('EXT_shader_texture_lod');
+    const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,(lod?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n#define LOD 1\n':'')+FS));gl.linkProgram(pr);
+    if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));
+    gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const lp=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
+    for(const k of ['T','Y','P','F','A','t','B','Z','SH'])U[k]=gl.getUniformLocation(pr,k);
+    return true;
+  }catch(e){gl=null;return false}
+}
+function upload(img){
+  const mx=gl.getParameter(gl.MAX_TEXTURE_SIZE);let src=img,w=img.width,h=img.height;
+  if(w>mx){const c=document.createElement('canvas');c.width=mx;c.height=mx/2;c.getContext('2d').drawImage(img,0,0,mx,mx/2);src=c;w=mx;h=mx/2}
+  // power-of-two sizes (the 8K and 4K files) get mipmaps and anisotropic filtering, so fine detail doesn't shimmer when the view turns
+  const pot=!(w&(w-1))&&!(h&(h-1)),mip=pot&&lod;
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,src);
+  if(mip)gl.generateMipmap(gl.TEXTURE_2D);
+  for(const[p,v]of[[gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,pot?gl.REPEAT:gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v);
+  const an=mip&&(gl.getExtension('EXT_texture_filter_anisotropic')||gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic'));
+  if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  gl.uniform1i(U.T,0);gl.uniform1f(U.SH,w>2100?.15:.4);
+  texReady=true;dirty=true;
+}
+function size(){
+  const q=Math.min(devicePixelRatio||1,1.5);
+  cv.width=Math.round(innerWidth*q);cv.height=Math.round(innerHeight*q);
+  if(gl)gl.viewport(0,0,cv.width,cv.height);
+  base=innerWidth<innerHeight?88:70;if(!entered)cam.fv=base+16;dirty=true;
+}
+addEventListener('resize',size);
+const blobImg=b=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(b)});
+function panoList(){
+  const big=!!gl&&gl.getParameter(gl.MAX_TEXTURE_SIZE)>=8192&&fine&&Math.max(screen.width,screen.height)*Math.min(devicePixelRatio||1,1.5)>=1600;
+  return [...(big?['library-360-8k.jpg']:[]),'library-360-4k.jpg','library-360.jpg'];
+}
+async function loadPano(){
+  for(const f of panoList()){
+    let blob=null;
+    try{const r=await fetch(f);if(!r.ok)throw new Error(r.status);blob=await r.blob()}catch(e){continue}
+    try{const img=window.createImageBitmap?await createImageBitmap(blob):await blobImg(blob);PANO=f;return{blob,img}}catch(e){}
+  }
+  return{blob:null,img:await new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=PANO})};
+}
+function flat(blob){
+  cv.hidden=true;$('#spots').hidden=true;
+  const f=$('#flat');f.hidden=false;f.style.backgroundImage=`url("${blob?URL.createObjectURL(blob):PANO}")`;
+  $('#hint').textContent='Folosește raftul și registrul de mai jos';
+}
+
+/* the glowing runes in the room */
+const SPOTS=[
+  {id:'shelf',u:.255,v:.43,r:'ᛒ',t:'Raftul de Advent',s:()=>'Douăsprezece volume pecetluite, câte unul pentru fiecare noapte',go:()=>openPane()},
+  {id:'balc',u:.5,v:.385,r:'ᛊ',t:'Balconul',s:()=>'Ieși deasupra orașului luminat de stele',go:()=>balcony()},
+  {id:'hearth',u:.872,v:.53,r:'ᛃ',t:'Șemineul',s:()=>on?'Focul trosnește. Potolește-l.':'Ascultă focul',go:()=>{setSound(!on);sceneCap('Șemineul',on?'Focul trosnește':'Focul arde în liniște',2600)}}
+];
+const wrap=a=>((a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+const spotsEl=$('#spots');
+for(const s of SPOTS){
+  s.lon=(s.u-.5)*2*Math.PI;s.lat=(.5-s.v)*Math.PI;
+  s.d=[Math.cos(s.lat)*Math.sin(s.lon),Math.sin(s.lat),-Math.cos(s.lat)*Math.cos(s.lon)];
+  s.el=document.createElement('button');s.el.className='spot';s.el.innerHTML=`<i aria-hidden="true">${s.r}</i>`;s.el.setAttribute('aria-label',s.t);
+  s.edge=document.createElement('button');s.edge.className='edge off';s.edge.setAttribute('aria-label','Întoarce-te spre '+s.t.charAt(0).toLowerCase()+s.t.slice(1));
+  s.edge.innerHTML=`<i aria-hidden="true"></i><b aria-hidden="true">${s.r}</b><span>${esc(s.t)}</span>`;
+  spotsEl.append(s.el,s.edge);
+  s.el.addEventListener('click',()=>{face(s,0);sceneCap(s.t,s.s(),1800);if(s.id==='hearth')s.go();else setTimeout(s.go,RM?0:650)});
+  s.edge.addEventListener('click',()=>{face(s,0);sceneCap(s.t,s.s(),2200)});
+  s.el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')sceneCap(s.t,s.s())});
+  s.el.addEventListener('pointerleave',()=>{if(!balc)sceneCapOff()});
+  s.el.addEventListener('focus',()=>{if(s.el.matches(':focus-visible'))sceneCap(s.t,s.s())});
+  s.el.addEventListener('blur',()=>{if(!balc)sceneCapOff()});
+}
+let balc=false;
+function face(s,z){tg.y=cam.y+wrap(s.lon-cam.y);tg.p=Math.max(-.5,Math.min(.5,s.lat*.6));zoom=z;vel=0;balc=false;dirty=true}
+function balcony(){
+  face(SPOTS[1],-20);tg.p=-.1;balc=true;
+  const n=now(),left=Math.round((XM-mid(n))/DAY);
+  sceneCap(mid(n)>=XM?'Balconul · Crăciun fericit':`Balconul · ${nights(left)} până la Crăciun`,status());
+}
+function leaveBalcony(){if(balc){balc=false;zoom=0;sceneCapOff()}}
+function placeSpots(Yw,Pw,F){
+  const W=innerWidth,H=innerHeight,A=W/H,cy=Math.cos(Yw),sy=Math.sin(Yw),cp=Math.cos(Pw),sp=Math.sin(Pw);
+  const L=[],R=[];
+  for(const s of SPOTS){
+    const[x0,y0,z0]=s.d,x1=x0*cy+z0*sy,z1=-x0*sy+z0*cy,y2=y0*cp+z1*sp,z2=-y0*sp+z1*cp;
+    let vis=false;
+    if(z2<-.05){
+      const nx=x1/(-z2)/(F*A),ny=y2/(-z2)/F;
+      if(Math.abs(nx)<1.04&&Math.abs(ny)<1.04){vis=true;s.el.style.transform=`translate3d(${((nx+1)/2*W).toFixed(1)}px,${((1-ny)/2*H).toFixed(1)}px,0)`}
+    }
+    s.el.classList.toggle('off',!vis);s.edge.classList.toggle('off',vis);
+    if(!vis)(wrap(s.lon-Yw)<0?L:R).push(s);
+  }
+  [L,R].forEach((g,side)=>g.forEach((s,i)=>{
+    s.edge.classList.toggle('l',!side);s.edge.classList.toggle('r',!!side);
+    s.edge.firstChild.textContent=side?'›':'‹';
+    s.edge.style.top=`${H/2-(g.length*52)/2+i*52}px`;
+  }));
+}
+
+/* looking around: drag, swipe, arrow keys, wheel, and a slow drift that follows the mouse */
+let dragging=false,lx=0,ly=0,vel=0,pid=null;
+const clampP=p=>Math.max(-.95,Math.min(.95,p));
+cv.addEventListener('pointerdown',e=>{dragging=true;pid=e.pointerId;try{cv.setPointerCapture(pid)}catch(_){}lx=e.clientX;ly=e.clientY;vel=0;cv.classList.add('drag');leaveBalcony()});
+cv.addEventListener('pointermove',e=>{
+  if(!dragging)return;
+  const k=cam.fv*D/innerHeight,dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;
+  tg.y-=dx*k;tg.p=clampP(tg.p+dy*k);vel=Math.max(-.025,Math.min(.025,vel*.5-dx*k*.5));dirty=true;
+});
+const endDrag=()=>{if(!dragging)return;dragging=false;cv.classList.remove('drag');try{cv.releasePointerCapture(pid)}catch(_){}};
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+if(fine&&!RM)addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.target.closest?.('.spot'))return;drift.tx=(e.clientX/innerWidth*2-1)*4*D;drift.ty=-(e.clientY/innerHeight*2-1)*2.5*D});
+cv.addEventListener('wheel',e=>{e.preventDefault();leaveBalcony();zoom=Math.max(-28,Math.min(10,zoom+e.deltaY*.03));dirty=true},{passive:false});
+document.addEventListener('keydown',e=>{
+  if(!entered||pane.open||dlg.open||!(e.target===cv||e.target===document.body))return;
+  const m={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,8],ArrowDown:[0,-8]}[e.key];
+  if(m){e.preventDefault();leaveBalcony();tg.y+=m[0]*D;tg.p=clampP(tg.p+m[1]*D);dirty=true}
+  else if(e.key==='+'||e.key==='='){zoom=Math.max(-28,zoom-6);dirty=true}
+  else if(e.key==='-'){zoom=Math.min(10,zoom+6);dirty=true}
+});
+const t0=performance.now();
+function frame(ms){
+  requestAnimationFrame(frame);
+  if(!gl||!texReady||paused)return;
+  const prev=cam.y+cam.p+cam.fv+cam.b+drift.x+drift.y;
+  if(!dragging&&Math.abs(vel)>1e-5){tg.y+=vel;vel*=.9}
+  cam.y+=(tg.y-cam.y)*.1;cam.p+=(tg.p-cam.p)*.1;
+  if(entered){cam.fv+=(base+zoom-cam.fv)*.04;cam.b+=(1-cam.b)*.035}
+  drift.x+=(drift.tx-drift.x)*.04;drift.y+=(drift.ty-drift.y)*.04;
+  const sway=!fine&&!RM?Math.sin(ms/9000)*1.6*D:0;
+  const Yw=cam.y+drift.x+sway,Pw=clampP(cam.p+drift.y),F=Math.tan(cam.fv*D/2);
+  if(RM&&!dirty&&Math.abs(prev-(cam.y+cam.p+cam.fv+cam.b+drift.x+drift.y))<1e-5)return;
+  dirty=false;
+  gl.uniform1f(U.Y,Yw);gl.uniform1f(U.P,Pw);gl.uniform1f(U.F,F);gl.uniform1f(U.A,cv.width/cv.height);
+  gl.uniform1f(U.t,RM?0:(ms-t0)/1000);gl.uniform1f(U.B,cam.b);gl.uniform1f(U.Z,RM?0:1);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  placeSpots(Yw,Pw,F);
+}
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();texReady=false});
+cv.addEventListener('webglcontextrestored',()=>{if(initGL()&&pano)upload(pano)});
+size();
+const glOK=initGL();
+loadPano().then(({blob,img})=>{
+  pano=img;$('#load').style.opacity=0;
+  if(glOK){try{upload(img)}catch(e){flat(blob)}}else flat(blob);
+}).catch(()=>{$('#load').textContent='Biblioteca nu a putut fi luminată. Folosește raftul și registrul de mai jos.'});
+requestAnimationFrame(frame);
+
+/* the prologue: runes resolve into the title, an invitation, then the doors part on firelight */
+const intro=$('#intro'),it=$('#it'),RUNES='ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ';
+const outside=[...document.body.children].filter(el=>el!==intro&&el.tagName!=='SCRIPT');
+const rune=()=>RUNES[Math.random()*RUNES.length|0];
+it.innerHTML=it.getAttribute('aria-label').split(' ').map(wd=>`<span class="w" aria-hidden="true">${[...wd].map(ch=>`<span class="c"><i>${rune()}</i>${esc(ch)}</span>`).join('')}</span>`).join(' ');
+const chars=[...it.querySelectorAll('.c')],rvs=[...intro.querySelectorAll('.rv')];
+let clocks=[],spins=[],ready=false,entering=false;
+const at=(ms,f)=>clocks.push(setTimeout(f,ms));
+function settle(){
+  clocks.forEach(clearTimeout);spins.forEach(clearInterval);clocks=[];spins=[];
+  chars.forEach(c=>{c.classList.remove('rn');c.classList.add('ok')});
+  rvs.forEach(r=>r.classList.add('on'));
+  if(!ready){ready=true;$('#inFire').focus({preventScroll:true})}
+}
+function play(){
+  outside.forEach(el=>el.inert=true);
+  if(RM){settle();return}
+  const showR=i=>()=>rvs[i].classList.add('on');
+  at(150,showR(0));at(500,showR(1));
+  at(850,()=>chars.forEach((c,i)=>{
+    c.classList.add('rn');
+    const s=setInterval(()=>{c.firstChild.textContent=rune()},75);spins.push(s);
+    at(420+i*62,()=>{clearInterval(s);c.classList.remove('rn');c.classList.add('ok')});
+  }));
+  const end=850+420+chars.length*62;
+  at(end+80,showR(2));at(end+500,showR(3));at(end+950,showR(4));at(end+1400,showR(5));
+  at(end+1950,()=>{showR(6)();showR(7)();ready=true;$('#inFire').focus({preventScroll:true})});
+}
+function enter(withFire){
+  if(entering)return;entering=true;settle();
+  if(withFire)setSound(true);
+  const done=()=>{intro.hidden=true;outside.forEach(el=>el.inert=false);cv.focus({preventScroll:true});sceneCap(fine?'Trage ca să privești în jur':'Glisează ca să privești în jur','Urmează runele aprinse spre raft, balcon și șemineu',6500)};
+  const open=()=>{entered=true;document.documentElement.classList.add('entered');dirty=true};
+  if(RM){open();cam.fv=base;cam.b=1;done();return}
+  intro.classList.add('opening');
+  setTimeout(open,800);
+  setTimeout(done,2700);
+}
+$('#inFire').addEventListener('click',e=>{e.stopPropagation();enter(true)});
+$('#inQuiet').addEventListener('click',e=>{e.stopPropagation();enter(false)});
+intro.addEventListener('click',()=>{if(!ready)settle()});
+document.addEventListener('keydown',e=>{
+  if(entering)return;
+  if(e.key==='Escape'){e.preventDefault();enter(false)}
+  else if(!ready&&e.key!=='Tab'){e.preventDefault();settle()}
+});
+
+readHash();render();play();
+addEventListener('hashchange',()=>{readHash();render()});
+setInterval(tick,1000);
+}
+</script>
+</body>
+</html>
