@@ -201,6 +201,7 @@ h1{margin:0 0 12px;font:600 clamp(36px,5vw,56px)/1.03 "Cormorant Garamond",Georg
 .emb{width:92px;height:92px;fill:none;stroke:var(--gilt);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .emb .f{fill:var(--gilt);stroke:none}
 .emb .k{fill:var(--c);stroke:none}
+.emb .ln{fill:none;stroke:var(--c);stroke-width:2.6}
 .cov h2{margin:0;font:600 clamp(30px,3.6vw,44px)/1.05 "Cormorant Garamond",serif;text-wrap:balance}
 .by{margin:0;font-size:18px}
 .kd{margin:0;font-style:italic;color:color-mix(in srgb,var(--gilthi) 80%,#fff)}
@@ -211,6 +212,22 @@ h1{margin:0 0 12px;font:600 clamp(36px,5vw,56px)/1.03 "Cormorant Garamond",Georg
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;padding:0;list-style:none}
 .tags li{padding:2px 12px;border:1px solid #b89a6a;border-radius:999px;font-size:15px;color:#4a2d1a}
 .pair{padding-top:14px;border-top:1px solid #d9c7a2}
+.ser,.ed{margin:0;font-size:16px;color:color-mix(in srgb,var(--gilthi) 70%,#fff)}
+.ed{margin-top:10px;font-size:14px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.txt .rh{margin-top:0}
+.rec{position:relative;font-size:21px;line-height:1.55;font-style:italic;color:#2e1a0e;padding-left:18px;border-left:3px solid #b8924c}
+.buy{margin-top:18px;padding-top:14px;border-top:1px solid #d9c7a2}
+.buy h3{margin-top:0}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 0!important}
+.links a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;background:#7a1622;color:#fbeed2;text-decoration:none;font-size:16px;box-shadow:inset 0 0 0 1px rgba(255,220,160,.35)}
+.links a:hover{background:#94202e}
+.links a:focus-visible{outline:2px solid #7a1622;outline-offset:3px}
+.links a::after{content:"↗";font-size:13px;opacity:.8}
+.lib{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px;padding:0 0 14px;border-bottom:1px dashed #c4a873}
+.lib::before{content:"Previzualizare";width:100%;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#7a5a32}
+.lib button{min-width:40px;min-height:36px;border:1px solid #a8864c;border-radius:8px;background:transparent;color:#4a2d1a;font:inherit;font-size:15px;cursor:pointer}
+.lib button[aria-current="true"]{background:#7a1622;border-color:#7a1622;color:#fbeed2}
+.lib button:focus-visible{outline:2px solid var(--gilthi);outline-offset:2px}
 .pn{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:20px}
 .pn button{min-height:44px;padding:0 16px;border:1px solid #a8864c;border-radius:999px;background:transparent;color:#4a2d1a;cursor:pointer}
 .pn button:hover:not(:disabled){background:#ecdcb8}
@@ -298,14 +315,18 @@ h1{margin:0 0 12px;font:600 clamp(36px,5vw,56px)/1.03 "Cormorant Garamond",Georg
       <svg class="emb" id="me" viewBox="0 0 100 100" aria-hidden="true"></svg>
       <h2 id="mt"></h2>
       <p class="by" id="mb"></p>
+      <p class="ser" id="ms"></p>
       <p class="kd" id="mk"></p>
+      <p class="ed" id="med"></p>
     </div></div>
     <div class="txt">
-      <p class="blurb" id="mbl"></p>
-      <h3>De ce își are locul lângă foc</h3>
-      <p id="mf"></p>
+      <nav class="lib" id="lib" aria-label="Previzualizare: toate cărțile" hidden></nav>
+      <h3 class="rh">De ce ți-o recomand</h3>
+      <p class="rec" id="mr"></p>
       <ul class="tags" id="mtg"></ul>
-      <p class="pair"><b>De savurat alături:</b> <span id="mp"></span></p>
+      <div id="mab"><h3>Despre ce e vorba</h3><p id="mbl"></p></div>
+      <p class="pair" id="mpw"><b>De savurat alături:</b> <span id="mp"></span></p>
+      <div class="buy" id="mbuy"><h3>Unde o găsești</h3><p class="links" id="ml"></p></div>
       <nav class="pn" aria-label="Alte nopți descoperite"><button id="pv">‹ Noaptea dinainte</button><button id="nx">Noaptea următoare ›</button></nav>
     </div>
   </article>
@@ -317,18 +338,18 @@ h1{margin:0 0 12px;font:600 clamp(36px,5vw,56px)/1.03 "Cormorant Garamond",Georg
 const Y=2026,XM=new Date(Y,11,25),DAY=864e5,D=Math.PI/180;
 // d: night · t: title · s: spine title · n: spine name · c: leather colour · h/w: spine height and width · e: cover emblem
 const BOOKS=[
-{d:12,t:"The Bear and the Nightingale",s:"The Bear & the Nightingale",n:"Arden",a:"Katherine Arden",y:2017,k:"Fantasy folcloric de iarnă",c:"#2f4a3a",h:92,w:1.1,e:"tree",
-b:"La marginea pădurilor sălbatice ale Rusiei, Vasia crește lăsând pâine pentru duhurile casei, pe care evlavioasa ei mamă vitregă le numește diavoli. Când vechile datini sunt interzise și iernile aduc foametea, doar ea se mai poate tocmi cu regele gerului care vine călare din zăpadă.",
-f:"Potrivită pentru prima noapte: se citește ca un basm spus de pe cuptorul cald, în timp ce afară urlă viscolul.",m:["înzăpezit","folclor","iubire mocnită"],p:"Ceai negru din samovar, cu o linguriță de dulceață de cireșe"},
-{d:13,t:"Sorcery of Thorns",s:"Sorcery of Thorns",n:"Rogerson",a:"Margaret Rogerson",y:2019,k:"Fantasy gotic printre biblioteci",c:"#5a1724",h:86,w:.95,e:"book",
-b:"Elisabeth a crescut într-una dintre Marile Biblioteci, unde grimoarele șoptesc, își zornăie lanțurile și se prefac în monștri când sunt provocate. Învinuită pentru o crimă cumplită, trebuie să se încreadă tocmai în cei de care a fost învățată să se teamă: un vrăjitor și demonul care îl slujește.",
-f:"O scrisoare de dragoste pentru biblioteci, cu un vrăjitor cu limba ascuțită și o eroină care luptă cu sabia și cu o listă de lecturi.",m:["biblioteci","replici tăioase","gotic"],p:"Ciocolată caldă cu mirodenii și un vârf de chili"},
-{d:14,t:"Howl’s Moving Castle",s:"Howl’s Moving Castle",n:"Wynne Jones",a:"Diana Wynne Jones",y:1986,k:"Fantasy clasic și tihnit",c:"#2b4560",h:95,w:1,e:"flame",
-b:"Sophie Hatter e prefăcută într-o bătrână de Vrăjitoarea Pustiului și, cu vorba ei, își face loc în castelul umblător al lui Howl, un vrăjitor vanitos și teatral. Face un târg cu demonul de foc care pune castelul în mișcare, freacă podelele și, încet-încet, pune toată casa la punct.",
-f:"Inima poveștii e un demon de foc care arde în vatră, așa că aproape cere să fie citită lângă un foc adevărat.",m:["tihnit","plin de haz","familie aleasă"],p:"Ceai tare și ouă cu slănină prăjite pe foc, târziu în noapte"},
-{d:15,t:"Spinning Silver",s:"Spinning Silver",n:"Novik",a:"Naomi Novik",y:2018,k:"Fantasy de basm",c:"#55606e",h:89,w:1.15,e:"snow",
-b:"Miryem, fiica unui cămătar, se laudă că poate preface argintul în aur, iar lauda ei ajunge la urechile regelui Staryk, stăpânul neamului rece care coboară călare din iarnă. Povestea ei se împletește cu a unei fete de la țară și cu a fiicei unui duce, iar cele trei se tocmesc, fiecare în felul ei, ca să scape dintr-o iarnă fără sfârșit.",
-f:"O repovestire a lui Rumpelstiltskin, rece și strălucitoare ca zăpada proaspătă, cu o iubire pentru un rege al gerului care se dezgheață foarte încet.",m:["ger","eroine istețe","basm"],p:"Cidru fierbinte cu un baton de scorțișoară"},
+{d:12,t:"Alchemised",s:"Alchemised",n:"SenLinYu",a:"SenLinYu",ed:"Editura Bookzone",k:"Fantasy întunecat, născut din fan fiction",c:"#1f3d2e",h:93,w:1.15,e:"alch",
+r:"Dacă ți-a plăcut universul Harry Potter, cartea asta este un fan fiction super fain inspirat din povestea lui Hermione și Draco. Este foarte bine scrisă.",
+m:["Harry Potter","Hermione și Draco","foarte bine scrisă"],L:[["Bookzone","https://bookzone.ro/carte/alchemised-editie-2026-bkz"],["Libris","https://www.libris.ro/carte/alchemised-senlinyu/45157056"]]},
+{d:13,t:"Al cincilea anotimp",s:"Al cincilea anotimp",n:"Jemisin",a:"N.K. Jemisin",ed:"Editura Paladin",ser:"Seria „Pământul sfărâmat”, vol. 1",k:"Fantasy post-apocaliptic",c:"#3a2a26",h:90,w:1.05,e:"obel",
+r:"Este mult mai dark, nu este romance și are loc într-o lume post-apocaliptică. Sistemul și universul magic sunt complet diferite față de orice altceva am citit până acum.",
+m:["dark","fără romance","post-apocaliptic","magie cum n-ai mai văzut"],L:[["Editura Paladin","https://www.editura-paladin.ro/info/carte/pamantul-sfaramat-1-al-cincilea-anotimp"],["Elefant","https://www.elefant.ro/al-cincilea-anotimp-prima-carte-din-seria-pamantul-sfaramat_5c5430f1-d3fc-49f8-b4f1-d6137b2c936c"]]},
+{d:14,t:"The Plated Prisoner",s:"The Plated Prisoner",n:"Kennedy",a:"Raven Kennedy",ser:"În română: Gild, Glint, Gleam",k:"Romantasy slow burn",c:"#86641c",h:96,w:1.2,e:"cage",
+r:"Toată seria este delicioasă, cu romantasy slow burn. Are una dintre cele mai faine dezvoltări de personaj principal feminin care se întâmplă pe întregul parcurs al cărților.",
+m:["romantasy","slow burn","eroină care crește"],L:[["Gild (vol. 1) la Bookzone","https://bookzone.ro/carte/gild"],["Toată seria la Bookzone","https://bookzone.ro/autor/raven-kennedy"]]},
+{d:15,t:"Zori de onix",s:"Zori de onix",n:"Golden",a:"Kate Golden",ed:"Editura Litera",ser:"Seria „Pietrele sacre”, vol. 1",k:"Romantasy",c:"#26232e",h:88,w:1,e:"gem",
+r:"Merge foarte bine, are o curgere plăcută și este faină — toată seria este faină. Personajul principal este healer, trebuie să-și ascundă puterile și include și element de romance.",
+m:["se citește ușor","eroină vindecătoare","puteri ascunse","romance"],L:[["Libris","https://www.libris.ro/carte/zori-de-onix-seria-pietrele-sacre-vol-1-kate-golden/36819608"],["Bookzone","https://bookzone.ro/carte/zori-de-onix"]]},
 {d:16,t:"The Ten Thousand Doors of January",s:"Ten Thousand Doors",n:"Harrow",a:"Alix E. Harrow",y:2019,k:"Fantasy cu portaluri",c:"#7a4a22",h:90,w:1,e:"door",
 b:"La începutul anilor 1900, January Scaller trăiește ca protejata unui colecționar bogat, într-un conac ticsit de curiozități. Apoi găsește o carte despre Uși, praguri spre alte lumi, și începe să-și dea seama că povestea cărții e împletită cu a ei.",
 f:"Într-o noapte în care deschizi și tu uși, un roman despre deschiderea lor e alegerea firească.",m:["portaluri","liric","poveste de dragoste"],p:"Earl Grey cu miere"},
@@ -356,6 +377,10 @@ f:"Ultima noapte îi aparține primei mari iubiri dintr-o bibliotecă de castel:
 ];
 const arm='M50 50V12M50 22l-7-7M50 22l7-7M50 33l-9-7M50 33l9-7';
 const EMB={
+alch:'<circle cx="50" cy="52" r="40"/><path d="M50 12 84.6 72H15.4z"/><path d="M33 40h34v32H33z"/><circle cx="50" cy="56" r="11"/><circle class="f" cx="50" cy="56" r="3.5"/>',
+obel:'<path class="f" d="M50 6l12 18-4 46-8 12-8-12-4-46z"/><path d="M38 24h24M42 70h16"/><path d="M14 92l12-10 10 6 14-8 14 8 10-6 12 10"/>',
+cage:'<path d="M24 86V46a26 26 0 0 1 52 0v40"/><path d="M37 86V34M50 86V20M63 86V34"/><path d="M16 86h68M24 60h52"/><circle cx="50" cy="13" r="6"/><path class="f" d="M44 72c0-8 6-12 10-12s6 4 3 7c5 0 8 4 6 9-6 1-14 1-19-4z"/>',
+gem:'<path class="f" d="M30 22h40l16 20-36 46-36-46z"/><path class="ln" d="M14 42h72M30 22l10 20 10-20 10 20 10-20M40 42l10 46 10-46"/>',
 tree:'<path class="f" d="M50 6 68 34H59L76 58H64L84 84H16L36 58H24L41 34H32Z"/><path class="f" d="M45 84h10v10H45z"/>',
 book:'<path d="M26 16h44a6 6 0 0 1 6 6v62H32a6 6 0 0 1-6-6z"/><path d="M32 84a6 6 0 0 1 0-12h44"/><path d="M76 38h8v18h-8"/><circle class="f" cx="51" cy="42" r="7"/><path d="M38 26h26"/>',
 flame:'<path class="f" d="M50 8c4 16 22 26 22 46 0 14-10 26-22 26S28 68 28 56c0-10 6-16 10-22 2 8 6 12 10 12-4-12 0-26 2-38z"/><path class="k" d="M50 58c4 6 8 10 8 16a8 8 0 0 1-16 0c0-6 4-10 8-16z"/>',
@@ -471,8 +496,15 @@ function show(d){
   dlg.style.setProperty('--c',b.c);
   $('#mn').textContent=`Noaptea ${d-11} din 12 · ${long(d)}`;
   $('#me').innerHTML=EMB[b.e];
-  $('#mt').textContent=b.t;$('#mb').textContent=`${b.a} · ${b.y}`;$('#mk').textContent=b.k;
-  $('#mbl').textContent=b.b;$('#mf').textContent=b.f;$('#mp').textContent=b.p;
+  $('#mt').textContent=b.t;$('#mb').textContent=b.y?`${b.a} · ${b.y}`:b.a;$('#mk').textContent=b.k;
+  const put=(id,v)=>{const el=$(id);el.textContent=v||'';el.hidden=!v};
+  put('#ms',b.ser);put('#med',b.ed);
+  $('#mr').textContent=b.r||b.f;
+  $('#mab').hidden=!b.b;$('#mbl').textContent=b.b||'';
+  $('#mpw').hidden=!b.p;$('#mp').textContent=b.p||'';
+  $('#mbuy').hidden=!b.L;$('#ml').innerHTML=(b.L||[]).map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join('');
+  const lib=$('#lib');lib.hidden=!mode.all;
+  if(mode.all)lib.innerHTML=BOOKS.map(x=>`<button data-d="${x.d}" aria-current="${x.d===d}" title="${esc(x.t)}">${x.d}</button>`).join('');
   $('#mtg').innerHTML=b.m.map(x=>`<li>${esc(x)}</li>`).join('');
   const av=BOOKS.filter(x=>st(x.d)!=='sealed').map(x=>x.d);
   setNav($('#pv'),av.filter(x=>x<d).pop());setNav($('#nx'),av.find(x=>x>d));
@@ -497,6 +529,7 @@ $('#shelves').addEventListener('pointerout',e=>{const el=e.target.closest('.bk')
 $('#shelves').addEventListener('focusin',e=>{const el=e.target.closest('.bk');if(el&&el.matches(':focus-visible'))capOn(+el.dataset.d)});
 $('#shelves').addEventListener('focusout',capOff);
 $('#ledger').addEventListener('click',e=>{const el=e.target.closest('button[data-d]');if(el){const d=+el.dataset.d;pick(d,$(`.bk[data-d="${d}"]`))}});
+$('#lib').addEventListener('click',e=>{const el=e.target.closest('button[data-d]');if(el)show(+el.dataset.d)});
 $('#pv').addEventListener('click',e=>{const d=+e.currentTarget.dataset.d;if(d)show(d)});
 $('#nx').addEventListener('click',e=>{const d=+e.currentTarget.dataset.d;if(d)show(d)});
 $('#x').addEventListener('click',()=>dlg.close());
